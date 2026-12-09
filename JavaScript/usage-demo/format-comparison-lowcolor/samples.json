@@ -1,0 +1,114 @@
+{
+  "source": {
+    "bytes": 19769,
+    "width": 512,
+    "height": 512
+  },
+  "png8": [
+    {
+      "label": "2 bit",
+      "depth": 2,
+      "file": "png8-2bit.png",
+      "bytes": 2783
+    },
+    {
+      "label": "3 bit",
+      "depth": 3,
+      "file": "png8-3bit.png",
+      "bytes": 3700
+    },
+    {
+      "label": "4 bit",
+      "depth": 4,
+      "file": "png8-4bit.png",
+      "bytes": 4612
+    },
+    {
+      "label": "5 bit",
+      "depth": 5,
+      "file": "png8-5bit.png",
+      "bytes": 5271
+    },
+    {
+      "label": "6 bit",
+      "depth": 6,
+      "file": "png8-6bit.png",
+      "bytes": 5878
+    }
+  ],
+  "webp": [
+    {
+      "label": "Q30",
+      "quality": 30,
+      "file": "webp-q30.webp",
+      "bytes": 6526
+    },
+    {
+      "label": "Q40",
+      "quality": 40,
+      "file": "webp-q40.webp",
+      "bytes": 6900
+    },
+    {
+      "label": "Q50",
+      "quality": 50,
+      "file": "webp-q50.webp",
+      "bytes": 7240
+    },
+    {
+      "label": "Q60",
+      "quality": 60,
+      "file": "webp-q60.webp",
+      "bytes": 7436
+    },
+    {
+      "label": "Q70",
+      "quality": 70,
+      "file": "webp-q70.webp",
+      "bytes": 7744
+    },
+    {
+      "label": "Q80",
+      "quality": 80,
+      "file": "webp-q80.webp",
+      "bytes": 8536
+    }
+  ],
+  "vadg": [
+    {
+      "label": "2 bit RGB / 3 bit A",
+      "depth": 2,
+      "alphaDepth": 3,
+      "file": "vadg-2bit.vadg",
+      "bytes": 2552
+    },
+    {
+      "label": "3 bit RGB / 3 bit A",
+      "depth": 3,
+      "alphaDepth": 3,
+      "file": "vadg-3bit.vadg",
+      "bytes": 3348
+    },
+    {
+      "label": "4 bit RGB / 3 bit A",
+      "depth": 4,
+      "alphaDepth": 3,
+      "file": "vadg-4bit.vadg",
+      "bytes": 4700
+    },
+    {
+      "label": "5 bit RGB / 3 bit A",
+      "depth": 5,
+      "alphaDepth": 3,
+      "file": "vadg-5bit.vadg",
+      "bytes": 6552
+    },
+    {
+      "label": "6 bit RGB / 3 bit A",
+      "depth": 6,
+      "alphaDepth": 3,
+      "file": "vadg-6bit.vadg",
+      "bytes": 7683
+    }
+  ]
+}

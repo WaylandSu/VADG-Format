@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VADG / PNG-8 / WebP 有损：少色图像压缩对比</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 20px 48px;
+    background: #cfd2d6; color: #1d2023;
+    font: 14px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  p { margin: 6px 0; }
+  .intro, .notes {
+    background: #e6e8ea; border: 1px solid #a9aeb3; border-radius: 6px;
+    padding: 12px 16px; margin: 12px 0;
+  }
+  .notes { font-size: 13px; color: #3a4046; }
+  .notes li { margin: 3px 0; }
+  .legend { font-weight: 700; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 8px 0 16px;
+    background: #e9ebed; border: 1px solid #8f959b;
+  }
+  th, td { border: 1px solid #9ba1a7; padding: 10px; vertical-align: top; }
+  thead th { background: #b9bec4; font-size: 15px; }
+  .group-row td {
+    background: #aeb4ba; text-align: left; font-weight: 700;
+    padding: 6px 12px; color: #202429;
+  }
+  figure { margin: 0; text-align: center; }
+  figure img, figure canvas {
+    width: 256px; height: 256px; display: block; margin: 0 auto 6px;
+    background: repeating-conic-gradient(#ffffff 0% 25%, #d5d5d5 0% 50%) 50%/16px 16px;
+    border: 1px solid #7d8389; cursor: zoom-in; image-rendering: auto;
+  }
+  figure canvas { background-color: transparent; }
+  figcaption { font-size: 13px; }
+  .format { font-weight: 700; }
+  .size { color: #7a2020; font-weight: 700; }
+  .na {
+    height: 256px; display: flex; align-items: center; justify-content: center;
+    border: 2px dashed #969ca2; background: #dedfe1; color: #555c62;
+    text-align: center; padding: 16px; border-radius: 5px;
+  }
+  .all-table td { text-align: center; }
+  .sample-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .sample {
+    width: 118px; background: #f3f4f5; border: 1px solid #a9aeb3;
+    border-radius: 5px; padding: 6px; font-size: 12px;
+  }
+  .sample img, .sample canvas {
+    width: 96px; height: 96px; display: block; margin: 0 auto 4px;
+    background: repeating-conic-gradient(#ffffff 0% 25%, #d5d5d5 0% 50%) 50%/16px 16px;
+    border: 1px solid #90969c; cursor: zoom-in;
+  }
+  .sample canvas { background-color: transparent; }
+  .sample b { display: block; }
+  .sample .s { color: #7a2020; }
+  .highlight { outline: 3px solid #b8860b; }
+  .zoom-overlay {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: rgba(20, 22, 24, .82); align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px; color: #fff; cursor: zoom-out;
+  }
+  .zoom-overlay.open { display: flex; }
+  .zoom-overlay img { max-width: 82vw; max-height: 78vh; image-rendering: auto; border: 1px solid #fff; }
+  .zoom-caption { font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>VADG / PNG-8 / WebP 有损：少色图像压缩率与纹理效果对比</h1>
+  <div class="intro">
+    <p><b>源图：</b><code>download_115082.png</code>，512 × 512 RGBA，19,769 B（19.31 KB），约 275 种 RGB 颜色，但 alpha 仍是连续渐变。位深范围降为 2–6 bit；所有 VADG 的 Alpha 固定 3 bit（8 级），与上一份 4–8 bit 对比页保持同一编码配置。缩略图下方棋盘格表示透明区域；点击图片可放大到原始 512 × 512 查看纹理。</p>
+    <p><b>对比方法：</b>把文件体积处于同一量级的格式放在同一行；某个格式达不到该量级时，在对应单元格注明原因。VADG 使用 viewer 同一套 JS 编码器（INDEXED、两层均 S8 位平面上下文、自适应调色盘、无滤波）；PNG-8 用 median-cut 量化、无抖动；WebP 使用 libwebp method=6 有损编码。</p>
+  </div>
+
+  <h2>同量级对照</h2>
+  <table>
+    <thead>
+      <tr><th>VADG</th><th>PNG-8</th><th>WebP（有损）</th></tr>
+    </thead>
+    <tbody>
+      <tr class="group-row"><td colspan="3">档位一：约 2.5 KB —— PNG-8 最小档 2.72 KB、WebP 最低质量 6.37 KB，均无法做到该量级</td></tr>
+      <tr>
+        <td>
+          <figure>
+            <canvas class="vadg-view" data-vadg-file="vadg-2bit.vadg" width="256" height="256"></canvas>
+            <figcaption><span class="format">VADG 2 bit</span>（RGB 2 bit + Alpha 3 bit，4 色 / 8 级） · <span class="size">2.49 KB</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/png8-3bit.png" alt="PNG-8 3bit" loading="lazy">
+            <figcaption><span class="format">PNG-8 3 bit</span>（8 色，8 bit 索引 + tRNS） · <span class="size">3.61 KB</span></figcaption>
+          </figure>
+        </td>
+        <td><div class="na">WebP 有损 Q30 已是该图最小输出（6.37 KB），约为本档的 2.6 倍，无可比样本。</div></td>
+      </tr>
+      <tr class="group-row"><td colspan="3">档位二：约 4.6 KB —— 三种格式齐备</td></tr>
+      <tr>
+        <td>
+          <figure>
+            <canvas class="vadg-view" data-vadg-file="vadg-4bit.vadg" width="256" height="256"></canvas>
+            <figcaption><span class="format">VADG 4 bit</span>（RGB 4 bit + Alpha 3 bit，16 色 / 8 级） · <span class="size">4.59 KB</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/png8-6bit.png" alt="PNG-8 6bit" loading="lazy">
+            <figcaption><span class="format">PNG-8 6 bit</span>（64 色，8 bit 索引 + tRNS） · <span class="size">5.74 KB</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/webp-q30.webp" alt="WebP Q30" loading="lazy">
+            <figcaption><span class="format">WebP Q30</span>（有损，lossy） · <span class="size">6.37 KB</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+      <tr class="group-row"><td colspan="3">档位三：约 6.4 KB —— PNG-8 最大只有 5.74 KB，无法做到该量级</td></tr>
+      <tr>
+        <td>
+          <figure>
+            <canvas class="vadg-view" data-vadg-file="vadg-5bit.vadg" width="256" height="256"></canvas>
+            <figcaption><span class="format">VADG 5 bit</span>（RGB 5 bit + Alpha 3 bit，32 色 / 8 级） · <span class="size">6.40 KB</span></figcaption>
+          </figure>
+        </td>
+        <td><div class="na">本表 PNG-8 最大档（6 bit）只有 5.74 KB，没有 6.4 KB 级样本。</div></td>
+        <td>
+          <figure>
+            <img src="assets/webp-q80.webp" alt="WebP Q80" loading="lazy">
+            <figcaption><span class="format">WebP Q80</span>（有损，lossy） · <span class="size">8.34 KB</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>全部样本</h2>
+  <table class="all-table">
+    <thead>
+      <tr><th>VADG（RGB 2–6 bit / Alpha 3 bit）</th><th>PNG-8</th><th>WebP（有损质量）</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="sample-list">
+          <div class="sample highlight"><canvas class="vadg-view" data-vadg-file="vadg-2bit.vadg" width="96" height="96"></canvas><b>2 bit</b><span class="s">2.49 KB</span></div>
+          <div class="sample"><canvas class="vadg-view" data-vadg-file="vadg-3bit.vadg" width="96" height="96"></canvas><b>3 bit</b><span class="s">3.27 KB</span></div>
+          <div class="sample highlight"><canvas class="vadg-view" data-vadg-file="vadg-4bit.vadg" width="96" height="96"></canvas><b>4 bit</b><span class="s">4.59 KB</span></div>
+          <div class="sample highlight"><canvas class="vadg-view" data-vadg-file="vadg-5bit.vadg" width="96" height="96"></canvas><b>5 bit</b><span class="s">6.40 KB</span></div>
+          <div class="sample"><canvas class="vadg-view" data-vadg-file="vadg-6bit.vadg" width="96" height="96"></canvas><b>6 bit</b><span class="s">7.50 KB</span></div>
+        </div></td>
+        <td><div class="sample-list">
+          <div class="sample"><img src="assets/png8-2bit.png" alt="PNG-8 2bit"><b>2 bit</b><span class="s">2.72 KB</span></div>
+          <div class="sample highlight"><img src="assets/png8-3bit.png" alt="PNG-8 3bit"><b>3 bit</b><span class="s">3.61 KB</span></div>
+          <div class="sample"><img src="assets/png8-4bit.png" alt="PNG-8 4bit"><b>4 bit</b><span class="s">4.50 KB</span></div>
+          <div class="sample"><img src="assets/png8-5bit.png" alt="PNG-8 5bit"><b>5 bit</b><span class="s">5.15 KB</span></div>
+          <div class="sample highlight"><img src="assets/png8-6bit.png" alt="PNG-8 6bit"><b>6 bit</b><span class="s">5.74 KB</span></div>
+        </div></td>
+        <td><div class="sample-list">
+          <div class="sample highlight"><img src="assets/webp-q30.webp" alt="WebP Q30"><b>Q30</b><span class="s">6.37 KB</span></div>
+          <div class="sample"><img src="assets/webp-q40.webp" alt="WebP Q40"><b>Q40</b><span class="s">6.74 KB</span></div>
+          <div class="sample"><img src="assets/webp-q50.webp" alt="WebP Q50"><b>Q50</b><span class="s">7.07 KB</span></div>
+          <div class="sample"><img src="assets/webp-q60.webp" alt="WebP Q60"><b>Q60</b><span class="s">7.26 KB</span></div>
+          <div class="sample"><img src="assets/webp-q70.webp" alt="WebP Q70"><b>Q70</b><span class="s">7.56 KB</span></div>
+          <div class="sample highlight"><img src="assets/webp-q80.webp" alt="WebP Q80"><b>Q80</b><span class="s">8.34 KB</span></div>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="notes">
+    <span class="legend">说明：</span>
+    <ul>
+      <li>体积单位按 1 KB = 1024 B 计算；金框标出的样本用于上方同量级对照。上一份 4–8 bit 对比页保留在相邻的 <code>format-comparison/</code> 目录，未做改动。</li>
+      <li>这张图颜色很少，但 alpha 仍有 254 级渐变，所以 VADG 固定 3 bit alpha 时的体积主要由 alpha 决定；把颜色位深从 2 bit 提到 6 bit，文件只从 3.04 KB 增至 9.67 KB。</li>
+      <li>PNG-8 只支持 1 bit 透明（tRNS），本表中 alpha ≥ 128 视为不透明，半透明渐变会变成硬边；VADG 与 WebP 保留连续 alpha。PNG 规范只允许 1/2/4/8 bit 索引，因此 3/5/6 bit 样本使用 2ⁿ 色调色板并以 8 bit 索引存储，文件尺寸接近 8 bit。</li>
+      <li>WebP 对这张少色图的有损输出下限是 Q30 的 6.37 KB，本表 PNG-8 最大档（6 bit）为 5.74 KB，因此 3 KB 档只有 VADG/PNG-8，8 KB 档只有 VADG/WebP；中间 6 KB 档三者齐备。</li>
+      <li>VADG 图片由页面加载 <code>vadg-decode.min.js</code> 后用 <code>VADG.render()</code> 解码绘制在 canvas 上；浏览器本身不原生支持 .vadg。样本以 base64 内嵌于 <code>vadg-samples.js</code>，因此直接用 file:// 打开本页也能显示。</li>
+    </ul>
+  </div>
+</main>
+
+<div class="zoom-overlay" id="zoom">
+  <img id="zoom-img" alt="放大预览">
+  <div class="zoom-caption" id="zoom-caption"></div>
+</div>
+
+<script src="vadg-decode.min.js"></script>
+<script src="vadg-samples.js"></script>
+<script>
+(function () {
+  function toBytes(base64) {
+    var binary = atob(base64);
+    var out = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; ++i) out[i] = binary.charCodeAt(i);
+    return out;
+  }
+
+  var canvases = document.querySelectorAll('canvas.vadg-view[data-vadg-file]');
+  canvases.forEach(function (canvas) {
+    var file = canvas.dataset.vadgFile;
+    var data = window.VADG_SAMPLES && window.VADG_SAMPLES[file];
+    if (!data) {
+      canvas.title = '缺少内嵌样本数据: ' + file;
+      return;
+    }
+    VADG.render(canvas, toBytes(data)).catch(function (err) {
+      canvas.title = 'VADG 解码失败: ' + err.message;
+    });
+  });
+
+  var overlay = document.getElementById('zoom');
+  var zoomImg = document.getElementById('zoom-img');
+  var zoomCaption = document.getElementById('zoom-caption');
+  document.addEventListener('click', function (event) {
+    if (overlay.classList.contains('open')) {
+      overlay.classList.remove('open');
+      return;
+    }
+    var node = event.target.closest('img[src], canvas.vadg-view');
+    if (!node) return;
+    var src, caption;
+    if (node.tagName === 'CANVAS') {
+      src = node.toDataURL('image/png');
+      caption = 'VADG · ' + (node.dataset.vadgFile || 'canvas') + '（浏览器解码结果）';
+    } else {
+      src = node.src;
+      caption = node.alt || '放大预览';
+    }
+    zoomImg.src = src;
+    zoomCaption.textContent = caption + ' — 点击任意位置关闭';
+    overlay.classList.add('open');
+  });
+})();
+</script>
+</body>
+</html>

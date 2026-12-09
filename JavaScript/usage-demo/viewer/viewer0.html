@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VADG 查看器 / 转码器</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    body { margin: 0; padding: 32px; background: #f7f7f5; color: #2c2c2a; }
+    main { max-width: 1100px; margin: 0 auto; }
+    h1 { font-size: 21px; font-weight: 500; margin: 0 0 6px; }
+    p.subtitle { font-size: 13px; color: #5f5e5a; margin: 0 0 24px; }
+    .panel { background: #fff; border: 1px solid #e3e1da; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    button, label.file-button { font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 8px; border: 1px solid #b5d4f4; background: #e6f1fb; color: #0c447c; cursor: pointer; }
+    button:hover, label.file-button:hover { background: #b5d4f4; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #0f6e56; color: #fff; border-color: #0f6e56; }
+    button.primary:hover { background: #0b5945; }
+    input[type=file] { display: none; }
+    #dropzone { border: 1px dashed #b4b2a9; border-radius: 12px; padding: 18px; text-align: center; color: #5f5e5a; font-size: 13px; margin-bottom: 16px; }
+    #dropzone.over { background: #e6f1fb; border-color: #0c447c; }
+    .encoding-section { margin-bottom: 16px; }
+    .model-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12px; }
+    .model-row select { width: 300px; }
+    .layer-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    @media (max-width: 1000px) { .layer-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 700px) { .layer-groups { grid-template-columns: 1fr; } }
+    .preview-wrap { margin-top: 4px; }
+    .canvas-wrap { background: #f1efe8; border-radius: 8px; min-height: 320px; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 12px; }
+    canvas { max-width: 100%; height: auto; image-rendering: auto; }
+    pre#info { font: 12px/1.7 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; margin: 0 0 14px; }
+    .status { font-size: 12px; color: #0f6e56; margin-top: 14px; }
+    .status.error { color: #a32d2d; }
+    .source { font-size: 12px; color: #5f5e5a; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: 96px 1fr; gap: 8px 10px; align-items: center; font-size: 12px; }
+    fieldset.layer-group { border: 1px solid #d9d7d0; border-radius: 8px; padding: 12px 12px 8px; margin: 0; min-width: 0; }
+    fieldset.layer-group legend { font-size: 12px; font-weight: 600; color: #0c447c; padding: 0 6px; }
+    fieldset.layer-group .grid { grid-template-columns: 92px 1fr; }
+    fieldset.layer-group .hint { margin: 10px 0 0; }
+    fieldset.info-group pre#info { margin: 0 0 10px; }
+    fieldset.info-group .status { margin-top: 8px; }
+    fieldset.info-group .source { margin-bottom: 10px; word-break: break-all; }
+    select { width: 100%; font: inherit; font-size: 12px; padding: 6px 8px; border: 1px solid #cfcdc5; border-radius: 6px; background: #fff; color: #2c2c2a; }
+    h2 { font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+    hr { border: 0; border-top: 1px solid #e3e1da; margin: 16px 0; }
+    code { background: #f1efe8; border-radius: 4px; padding: 1px 5px; }
+    .hint { font-size: 12px; color: #5f5e5a; line-height: 1.7; }
+    .size-badge { font-size: 12px; color: #0f6e56; background: #e8f4ef; border-radius: 6px; padding: 6px 10px; white-space: nowrap; }
+    .size-badge.empty { color: #8a8880; background: #f1efe8; }
+    .palette-preview { margin-top: 10px; }
+    .palette-title { font-size: 11px; color: #5f5e5a; margin-bottom: 4px; }
+    .palette-preview canvas { display: block; image-rendering: pixelated; border: 1px solid #d9d7d0; border-radius: 4px; background: #fff; }
+    select:disabled { opacity: 0.45; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>VADG 查看器 / 转码器</h1>
+  <p class="subtitle">纯 JavaScript，无需服务器：打开 .vadg 查看，或把 PNG / JPEG / WebP 等图片转成 .vadg 下载。</p>
+
+  <div class="panel">
+    <div class="controls">
+      <label class="file-button" for="file">选择文件（.vadg 或图片）</label>
+      <input id="file" type="file" accept=".vadg,image/*">
+      <button id="sample" type="button">加载内置样例</button>
+      <button id="encode" type="button" class="primary" disabled>转码为 VADG</button>
+      <button id="save-vadg" type="button" disabled>下载 .vadg</button>
+      <button id="download" type="button" disabled>导出 PNG</button>
+      <span id="vadg-size" class="size-badge empty">VADG：—</span>
+    </div>
+    <div id="dropzone">也可以把 .vadg 或任意常见图片拖到这里</div>
+
+    <section class="encoding-section">
+      <h2>编码参数</h2>
+      <div class="model-row">
+        <label for="color-model">颜色模型</label>
+        <select id="color-model">
+          <option value="auto">自动（≤256 色用 INDEXED）</option>
+          <option value="0">INDEXED 调色盘</option>
+          <option value="1">DIRECT 真彩色</option>
+        </select>
+        <span class="hint">DIRECT 仅位深可用；INDEXED 可同时设置两层的位深、压缩方案与调色盘。</span>
+      </div>
+
+      <div class="layer-groups">
+        <fieldset class="layer-group">
+          <legend>RGB 层设置（位深 · 压缩方案 · 调色盘 · 滤波）</legend>
+          <div class="grid">
+            <label for="color-depth">颜色位深</label>
+            <select id="color-depth">
+              <option value="1">1 bit（2 色）</option>
+              <option value="2">2 bit（4 色）</option>
+              <option value="3">3 bit（8 色）</option>
+              <option value="4">4 bit（16 色）</option>
+              <option value="5">5 bit（32 色）</option>
+              <option value="6">6 bit（64 色）</option>
+              <option value="7">7 bit（128 色）</option>
+              <option value="8" selected>8 bit（256 色）</option>
+              <option value="9">9 bit（512 色）</option>
+              <option value="10">10 bit（1024 色）</option>
+              <option value="11">11 bit（2048 色）</option>
+              <option value="12">12 bit（4096 色）</option>
+              <option value="13">13 bit（8192 色）</option>
+              <option value="14">14 bit（16384 色）</option>
+              <option value="15">15 bit（32768 色）</option>
+              <option value="16">16 bit（65536 色）</option>
+            </select>
+            <label for="color-scheme">压缩方案</label>
+            <select id="color-scheme">
+              <option value="auto">自动（推荐）</option>
+              <option value="0">S0 无压缩</option>
+              <option value="10">S10 zstd 原始帧</option>
+            </select>
+            <label for="color-palette-method">调色盘选取</label>
+            <select id="color-palette-method">
+              <option value="0">Adaptive（自适应 · 中位切分）</option>
+              <option value="1" selected>Selective（频率优先）</option>
+              <option value="2">Perceptual（感知加权）</option>
+              <option value="3">Dither（自适应 + 抖动）</option>
+            </select>
+            <label for="color-filter">扫描线滤波</label>
+            <select id="color-filter">
+              <option value="0" selected>0 无</option>
+              <option value="1">1 Sub</option>
+              <option value="2">2 Up</option>
+              <option value="3">3 Average</option>
+              <option value="4">4 Paeth</option>
+            </select>
+          </div>
+          <div class="palette-preview">
+            <div class="palette-title">调色盘预览 · <span id="rgb-palette-count">256</span> 色（相近色相邻）</div>
+            <canvas id="rgb-palette"></canvas>
+          </div>
+          <p class="hint">INDEXED 下按所选方式提取调色盘，并按空间邻近顺序排列以提升压缩率。DIRECT 下位深与调色盘不可用。</p>
+        </fieldset>
+
+        <fieldset class="layer-group">
+          <legend>Alpha 层设置（位深 · 压缩方案 · 调色盘 · 滤波）</legend>
+          <div class="grid">
+            <label for="alpha-depth">Alpha 位深</label>
+            <select id="alpha-depth">
+              <option value="0">无 alpha</option>
+              <option value="1">1 bit（2 级）</option>
+              <option value="2">2 bit（4 级）</option>
+              <option value="3">3 bit（8 级）</option>
+              <option value="4">4 bit（16 级）</option>
+              <option value="5">5 bit（32 级）</option>
+              <option value="6">6 bit（64 级）</option>
+              <option value="7">7 bit（128 级）</option>
+              <option value="8" selected>8 bit（256 级）</option>
+              <option value="9">9 bit（512 级）</option>
+              <option value="10">10 bit（1024 级）</option>
+              <option value="11">11 bit（2048 级）</option>
+              <option value="12">12 bit（4096 级）</option>
+              <option value="13">13 bit（8192 级）</option>
+              <option value="14">14 bit（16384 级）</option>
+              <option value="15">15 bit（32768 级）</option>
+              <option value="16">16 bit（65536 级）</option>
+            </select>
+            <label for="alpha-scheme">压缩方案</label>
+            <select id="alpha-scheme">
+              <option value="auto">自动（推荐）</option>
+              <option value="0">S0 无压缩</option>
+              <option value="8">S8 位平面上下文</option>
+              <option value="10">S10 zstd 原始帧</option>
+            </select>
+            <label for="alpha-palette-method">调色盘选取</label>
+            <select id="alpha-palette-method">
+              <option value="0">Adaptive（自适应 · 灰度阶梯）</option>
+              <option value="1" selected>Selective（频率优先）</option>
+              <option value="2">Perceptual（感知加权）</option>
+              <option value="3">Dither（自适应 + 抖动）</option>
+            </select>
+            <label for="alpha-filter">扫描线滤波</label>
+            <select id="alpha-filter">
+              <option value="0" selected>0 无</option>
+              <option value="1">1 Sub</option>
+              <option value="2">2 Up</option>
+              <option value="3">3 Average</option>
+              <option value="4">4 Paeth</option>
+            </select>
+          </div>
+          <div class="palette-preview">
+            <div class="palette-title">调色盘预览 · <span id="alpha-palette-count">256</span> 级（黑 → 白灰度）</div>
+            <canvas id="alpha-palette"></canvas>
+          </div>
+          <p class="hint">选择「无 alpha」时不生成压缩层；S8 会自动强制本层滤波为 0。DIRECT 下位深与调色盘不可用。</p>
+        </fieldset>
+
+        <fieldset class="layer-group info-group">
+          <legend>文件信息</legend>
+          <div class="source" id="source-info">尚未加载文件。</div>
+          <pre id="info">尚未加载图片。</pre>
+          <div id="status" class="status"></div>
+        </fieldset>
+      </div>
+      <p class="hint">改变位深、压缩方案或调色盘方式会即时重新编码并刷新预览。S10 使用 zstd 原始块帧（可被标准 zstd 解码器读取，但不做实际压缩）。大图会按比例缩小到 2048 px 以内。</p>
+    </section>
+
+    <hr>
+
+    <div class="preview-wrap">
+      <div class="canvas-wrap"><canvas id="preview" width="16" height="16"></canvas></div>
+    </div>
+  </div>
+
+  <p class="subtitle">
+    页面中显示 VADG 只需 <code>VADG.render('#view', './image.vadg')</code>；转码使用 <code>VADGEncoder.imageToVadg(file)</code>。完整说明见 <code>README.md</code>。
+  </p>
+</main>
+<script id="sample-data" type="text/plain">pVZBREcNChoKAQAANAgIAAAAAAIAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAKCgEA7h56DAAAAASAAAAAAHfER48AAAMiAQAAAAAAAAMAAP0BAQoAAQAAAAAAAAADCii1L/1gAAIBGAAAAAAB/wP//gb9/Qn7/Az5+w/3+hL1+hTz+Rfx+Brv9x3t9iDr9SPp9Cbn9Cjl8ysQ8i7h8THf8DTd7zfb7jrZ7jzX7T/V7ELT60XR6kjP6UvN6E7L6FDJ51PH5lbF5Vkg5FzB41+/4mK94mS74We54Gq332213nCz3XOx3Hav3Hit23ur2n6p2YGn2ISl14cw1oqh1oyf1Y+d1JKb05WZ0piX0ZuV0J6T0KCRz6OPzqaNzamLzKyJy6+HyrKFyrRAybeByLp/x719xvlCxfxAxP8+xAE8wwQ6wgc4wQo2wA00vxAyvhMwvhUuvRgsvBtQux4ouiEmuSQkuCciuCkgtyweti8ctTIatDUYszgWsjsUsj0SsUAQsEMOr0YMrklgrUwIrE8GrFEEq1QCqlcAqVr+qF38p2D6pmP4pmX2pWj0pGvyo27wonHuoXTsoHdwoHnon3zmnn/knYLinIXgm4jemovcmo3amZDYmJPWl5bUlpnSlZzQlJ/OlKHMk6SAkqfIkarGkK3Ej7DCjrPAju6FjfGDjPSBi/d/ivp9if17iAB5iAJ3hwV1hghzhQuQhA5vgxFtghRrghZpgRlngBxlfx9jfiJhfSVffChdfCpbey1ZejBXeTNVeDZTdzmgdjxPdj5NdUFLdERJc0dHckpFcU1DcFBBcFI/b1U9blg7bVs5bF43a2E1amQzamawaWkvaGwtZ28rZnIpZXUnZHglZHojY30hYoAfYYMdYIYbX4kZXowXXo4VXZETXJTAW5cPWpoNWZ0LWKAJWKIHV6UFVqgDVeTIVOfGU+rEUu3CUu/AUfK+UPW8T/i6TvvQTf62TAG0TAOySwawSgmuSQysSA+qRxKoRhWmRhekRRqiRB2gQyCeQiOcQSaaQCngQCuWPy6UPjGSPTSQPDeOOzqMOj2KOj+IOUKGOEWEN0iCNkuANU5+NFF8NFN6M1bwMll2MVx0MF9yL2JwLmVuLmdsLWpqLG1oK3BmKnNkKXZnI3llI3tjIn5hIYFfIITGmuRAAAAAMAMAAAAAAAABAAqrAgEKAAEAAAAAAAAAABgotS/9YAAAdQAAIAAA/wADEAAsle7uFAsNa2RsAAAAAATVbyuU</script>
+<script src="./viewer.bundle.js"></script>
+</body>
+</html>

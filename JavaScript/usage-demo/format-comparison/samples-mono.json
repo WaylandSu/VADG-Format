@@ -1,0 +1,79 @@
+{
+  "source": {
+    "bytes": 1871,
+    "width": 64,
+    "height": 64
+  },
+  "png8": [
+    {
+      "label": "1 bit",
+      "depth": 1,
+      "file": "mono-png8-1bit.png",
+      "bytes": 304
+    },
+    {
+      "label": "2 bit",
+      "depth": 2,
+      "file": "mono-png8-2bit.png",
+      "bytes": 316
+    },
+    {
+      "label": "3 bit",
+      "depth": 3,
+      "file": "mono-png8-3bit.png",
+      "bytes": 337
+    }
+  ],
+  "webp": [
+    {
+      "label": "Q10",
+      "quality": 10,
+      "file": "mono-webp-q10.webp",
+      "bytes": 1186
+    },
+    {
+      "label": "Q20",
+      "quality": 20,
+      "file": "mono-webp-q20.webp",
+      "bytes": 1240
+    },
+    {
+      "label": "Q30",
+      "quality": 30,
+      "file": "mono-webp-q30.webp",
+      "bytes": 1294
+    }
+  ],
+  "vadg": [
+    {
+      "label": "3 色联合 RGBA 盘（1 半透明）",
+      "paletteColors": 3,
+      "semiColorCount": 1,
+      "actualSemi": 1,
+      "actualColors": 3,
+      "joint": true,
+      "file": "mono-vadg-joint-3c-1s.vadg",
+      "bytes": 355
+    },
+    {
+      "label": "4 色联合 RGBA 盘（2 半透明）",
+      "paletteColors": 4,
+      "semiColorCount": 2,
+      "actualSemi": 2,
+      "actualColors": 4,
+      "joint": true,
+      "file": "mono-vadg-joint-4c-2s.vadg",
+      "bytes": 400
+    },
+    {
+      "label": "5 色联合 RGBA 盘（3 半透明）",
+      "paletteColors": 5,
+      "semiColorCount": 3,
+      "actualSemi": 3,
+      "actualColors": 5,
+      "joint": true,
+      "file": "mono-vadg-joint-5c-3s.vadg",
+      "bytes": 527
+    }
+  ]
+}

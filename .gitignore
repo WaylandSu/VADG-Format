@@ -1,0 +1,44 @@
+# CMake / build outputs
+build/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+*.obj
+*.o
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.pch
+
+# IDE and editor files
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local scratch
+*.log
+*.tmp
+*.rgba
+.workbuddy/
+build-*/
+
+# Prebuilt release artifacts are intentionally versioned
+!release/**/*.dll
+!release/**/*.lib
+!release/**/*.exe
+!release/**/*.pdb

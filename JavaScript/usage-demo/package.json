@@ -1,0 +1,17 @@
+{
+  "name": "vadg-js-demo",
+  "version": "0.2.0",
+  "private": true,
+  "description": "VADG JavaScript demo app and Node-based test/build scripts (library files live in ../codec-lib)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build:decode": "npx --yes esbuild@0.25.12 ../codec-lib/index.js --bundle --minify --format=iife --global-name=VADG --target=es2020 --outfile=../codec-lib/vadg-decode.min.js",
+    "build:encode": "npx --yes esbuild@0.25.12 ../codec-lib/encode.js --bundle --minify --format=iife --global-name=VADGEncoder --target=es2020 --outfile=../codec-lib/vadg-encode.min.js",
+    "build:all": "npx --yes esbuild@0.25.12 ../codec-lib/all.js --bundle --minify --format=iife --target=es2020 --outfile=../codec-lib/vadg-all.min.js",
+    "build:viewer": "npx --yes esbuild@0.25.12 viewer/viewer-entry.js --bundle --format=iife --outfile=viewer/viewer.bundle.js",
+    "build": "npm run build:decode && npm run build:encode && npm run build:all && npm run build:viewer",
+    "build:min": "npm run build"
+  },
+  "license": "Apache-2.0"
+}

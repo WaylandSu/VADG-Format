@@ -1,0 +1,8 @@
+LIBRARY vadg_decode.dll
+EXPORTS
+    decodeVadg
+    vadgBufferFree
+    vadgImageFree
+    vadgAlgorithmName
+    vadgSchemeName
+    vadgLibraryVersion

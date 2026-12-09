@@ -1,0 +1,117 @@
+name: Build release assets
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to upload assets to'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  cpp:
+    name: C++ ${{ matrix.arch }} / ${{ matrix.linkage }} / ${{ matrix.variant }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, x86]
+        linkage: [dynamic, static]
+        variant: [decode-only, encode-decode]
+        include:
+          - arch: x64
+            cmake_arch: x64
+          - arch: x86
+            cmake_arch: Win32
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        shell: bash
+        run: |
+          set -e
+          DECODE=OFF
+          if [ "${{ matrix.variant }}" = "decode-only" ]; then DECODE=ON; fi
+          cmake -S C_C++/codec-lib -B build -A "${{ matrix.cmake_arch }}" \
+            -DVADG_DECODE_ONLY=$DECODE -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        shell: bash
+        run: |
+          set -e
+          TARGET=vadg
+          if [ "${{ matrix.linkage }}" = "static" ]; then TARGET=vadg_static; fi
+          cmake --build build --config Release --target "$TARGET"
+
+      - name: Collect assets
+        shell: bash
+        run: |
+          set -e
+          NAME="vadg-${{ matrix.variant }}-${{ matrix.arch }}-${{ matrix.linkage }}"
+          mkdir -p assets
+          if [ "${{ matrix.linkage }}" = "dynamic" ]; then
+            cp build/Release/*.dll "assets/${NAME}.dll"
+            cp build/Release/*.lib "assets/${NAME}.lib"
+          else
+            cp build/Release/*.lib "assets/${NAME}.lib"
+          fi
+          cp C_C++/codec-lib/include/vadg_codec.h assets/vadg_codec.h
+          {
+            echo "commit=$GITHUB_SHA"
+            echo "arch=${{ matrix.arch }}"
+            echo "linkage=${{ matrix.linkage }}"
+            echo "variant=${{ matrix.variant }}"
+            echo "config=Release MSVC"
+          } > "assets/${NAME}.BUILD_INFO.txt"
+          (cd assets && sha256sum "${NAME}".* vadg_codec.h > "${NAME}.sha256")
+
+      - name: Upload to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -e
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --generate-notes --title "VADG $TAG"
+          gh release upload "$TAG" assets/* --clobber
+
+  js:
+    name: JavaScript bundles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build
+        run: |
+          npm --prefix JavaScript/usage-demo run build:all
+          npm --prefix JavaScript/usage-demo run build:viewer
+
+      - name: Collect assets
+        run: |
+          set -e
+          mkdir -p assets
+          cp JavaScript/codec-lib/vadg-decode.min.js assets/
+          cp JavaScript/codec-lib/vadg-all.min.js assets/
+          cp JavaScript/usage-demo/viewer/viewer.html assets/
+          cp JavaScript/usage-demo/viewer/viewer.bundle.js assets/
+          (cd assets && sha256sum * > SHA256SUMS.txt)
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -e
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --generate-notes --title "VADG $TAG"
+          gh release upload "$TAG" assets/* --clobber

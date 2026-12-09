@@ -1,0 +1,14 @@
+LIBRARY vadg.dll
+EXPORTS
+    vadgEncodeParamsInit
+    encodeVadg
+    encodeVadgAuto
+    vadgExtractColorPalette
+    vadgExtractAlphaPalette
+    vadgPreviewJointPalette
+    decodeVadg
+    vadgBufferFree
+    vadgImageFree
+    vadgAlgorithmName
+    vadgSchemeName
+    vadgLibraryVersion
