@@ -55,6 +55,26 @@ VADG cleanly separates "smaller files" from "altered pixels":
 
 In one sentence: **precision should be allocated on demand, not dictated by the format.** VADG does not aim to win on every image; it returns the three degrees of freedom normally hard-coded into a format — bit depth, representation model and compression strategy — to its users in the specific domain of UI graphics and icons, while keeping PNG's time-proven chunk structure and error-handling discipline.
 
+### Measured Comparison: Green Icon (64×64)
+
+Using a green circular download icon as the sample (source 1,416 B, 57 alpha levels, antialiased semitransparent edges), three size-matched tiers are compared side by side. Data is from `JavaScript/usage-demo/format-comparison/samples.json`:
+
+| Tier | VADG (joint RGBA palette) | PNG-8 (indexed + `tRNS`) | WebP (lossy) |
+| --- | --- | --- | --- |
+| 1 | 5 colors (1 semitransparent) · **314 B** | 2 bit · 346 B | Q10 · 634 B |
+| 2 | 6 colors (2 semitransparent) · **361 B** | 3 bit · 449 B | Q20 · 672 B |
+| 3 | 7 colors (3 semitransparent) · **386 B** | 4 bit · 638 B | Q30 · 710 B |
+
+**Quality findings**:
+
+- **VADG**: smallest at every tier, while **preserving antialiased edges** — each joint-palette entry carries its own RGBA, so more semitransparent slots mean smoother transitions; **no color shift and no geometric distortion**, with decoded pixels byte-for-byte identical to the source.
+- **PNG-8**: also small and **color-exact** (palette colors are precise), but `tRNS` expresses only 1 bit of transparency, forcing antialiased edges into fully transparent / fully opaque buckets — **visible jaggies on edges**.
+- **WebP (lossy)**: actually the largest at each tier, and the lossy transform introduces **color shifts and blocky distortion** — artifacts along the arrow's diagonal edges and the green rim.
+
+All three VADG tiers are smaller than their PNG-8 and WebP counterparts; the largest (386 B) is under 61% of PNG-8 4-bit (638 B) and about 54% of WebP Q30 (710 B). The full visual comparison (including 1:1 original-size previews) is at `JavaScript/usage-demo/format-comparison/index.html`.
+
+> This is a measurement on a specific sample, illustrating design trade-offs. For real selection decisions, measure size and quality on your own asset set.
+
 ---
 
 ## Format Overview
