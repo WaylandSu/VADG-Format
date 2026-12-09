@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="0iBq5fVeR0ChvWJDcwcbMY">
+<head data-page-node-id="PT0waoJlKmxbXgUrOyCLiy">
+<meta charset="utf-8" data-page-node-id="c4OakIoDG3K0DVLBKUytQt">
+<meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="Z1J3bIWYUmzYKLQbC1mQs1">
+<title>VADG / PNG-8 / WebP 低比特率压缩对比</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 20px 48px;
+    background: #cfd2d6; color: #1d2023;
+    font: 14px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  p { margin: 6px 0; }
+  .intro, .notes {
+    background: #e6e8ea; border: 1px solid #a9aeb3; border-radius: 6px;
+    padding: 12px 16px; margin: 12px 0;
+  }
+  .notes { font-size: 13px; color: #3a4046; }
+  .notes li { margin: 3px 0; }
+  .legend { font-weight: 700; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 8px 0 16px;
+    background: #e9ebed; border: 1px solid #8f959b;
+  }
+  th, td { border: 1px solid #9ba1a7; padding: 10px; vertical-align: top; }
+  thead th { background: #b9bec4; font-size: 15px; }
+  .group-row td {
+    background: #aeb4ba; text-align: left; font-weight: 700;
+    padding: 6px 12px; color: #202429;
+  }
+  figure { margin: 0; text-align: center; }
+  /* 1:1 preview: content box stays exactly 64x64; outline does not scale the image. */
+  figure img, figure canvas {
+    width: 64px; height: 64px; display: block; margin: 0 auto 6px;
+    outline: 1px solid #7d8389;
+    background: repeating-conic-gradient(#ffffff 0% 25%, #d5d5d5 0% 50%) 50%/16px 16px;
+    cursor: pointer; image-rendering: pixelated;
+  }
+  figure canvas { background-color: transparent; }
+  figcaption { font-size: 13px; }
+  .format { font-weight: 700; }
+  .size { color: #7a2020; font-weight: 700; }
+  .all-table td { text-align: center; }
+  .sample-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .sample {
+    width: 84px; background: #f3f4f5; border: 1px solid #a9aeb3;
+    border-radius: 5px; padding: 6px; font-size: 12px;
+  }
+  .sample img, .sample canvas {
+    width: 64px; height: 64px; display: block; margin: 0 auto 4px;
+    outline: 1px solid #90969c;
+    background: repeating-conic-gradient(#ffffff 0% 25%, #d5d5d5 0% 50%) 50%/16px 16px;
+    cursor: pointer; image-rendering: pixelated;
+  }
+  .sample canvas { background-color: transparent; }
+  .source-img {
+    width: 64px; height: 64px; vertical-align: middle; margin-right: 8px;
+    outline: 1px solid #7d8389;
+    background: repeating-conic-gradient(#ffffff 0% 25%, #d5d5d5 0% 50%) 50%/16px 16px;
+    image-rendering: pixelated;
+  }
+  .sample b { display: block; }
+  .sample .s { color: #7a2020; }
+  .highlight { outline: 3px solid #b8860b; }
+  .zoom-overlay {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: rgba(20, 22, 24, .82); align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px; color: #fff; cursor: zoom-out;
+  }
+  .zoom-overlay.open { display: flex; }
+  .zoom-overlay img {
+    width: 64px; height: 64px; outline: 1px solid #fff; image-rendering: pixelated;
+  }
+  .zoom-caption { font-size: 15px; }
+</style>
+</head>
+<body data-page-node-id="OrRoG5QpwGjGSon45u7npv">
+<main data-page-node-id="oOofVSkyHUISB5bGIcy0sa">
+  <h1 data-page-node-id="aQNXjEdvlU5SnMR1cEwHQt">VADG / PNG-8 / WebP 低比特率：压缩率与纹理效果对比</h1>
+  <div class="intro" data-page-node-id="Ra35uAn14t1XYy0XrZDy4A">
+    <p data-page-node-id="2kbJUcFEKB9HkWYqaC8ukh"><b data-page-node-id="4afcvC6SVAohPawiuucH8X">源图：</b><img class="source-img" src="assets/source.png" alt="源图 download_png8_64x64.png"><code data-page-node-id="Q7aYFvZqjFwtBWsCuxvQCK">download_png8_64x64.png</code>，64 × 64 索引色 PNG，1,416 B，绿色圆形下载图标的 PNG-8 版本。调色盘 tRNS 给出 57 级 alpha：868 px 半透明/透明，3,228 px 不透明。棋盘格表示透明区域。</p>
+    <p data-page-node-id="zR5D6dEclTecUcBFwQurB4"><b data-page-node-id="GyYXHwsJeIDoop78M14cDb">对比方法：</b>把文件体积处于同一量级的三个格式放在同一行。VADG 按新版 viewer.html 的<b>联合调色盘模式</b>重新生成（INDEXED，颜色与透明度合并进同一张 RGBA 联合盘，优化后的当前算法选色，显式指定总 5 / 6 / 7 项并分别预留 1 / 2 / 3 项半透明，用于保留更平滑的抗锯齿过渡；三类分流 + 真实 Alpha 直方图 + 轮廓优先去重选色，联合层用推荐的 S8 位平面编码，无独立 Alpha 层，输出 v1.1 文件）；PNG-8 用 median-cut 量化，无抖动；WebP 使用 libwebp method=6 有损编码，质量 10%–30%。<b>所有预览均按原图 64 × 64 原尺寸 1:1 显示，不做缩放。</b></p>
+  </div>
+
+  <h2 data-page-node-id="nfMD55HIgkE83KHWU2yrWC">同量级对照</h2>
+  <table data-page-node-id="RuqivAtM0GNnxLjh8XRKAr">
+    <thead data-page-node-id="SjA6zEbYcYF3rKlvAoAYSi">
+      <tr data-page-node-id="a4iHMGNEP36UF0Gfrq9Nua"><th data-page-node-id="SMTCDE01iB9Al0ssIWzl9e">VADG</th><th data-page-node-id="JJzyi9PKHv6VLb41QGu2jC">PNG-8</th><th data-page-node-id="ZfYj8LfDT8FdiaXbg8n6RF">WebP（有损）</th></tr>
+    </thead>
+    <tbody data-page-node-id="pnrkLeAlTYB52vjOutxgRY">
+      <tr class="group-row" data-page-node-id="1AO8JHmATZRalKqwuvB1qj"><td colspan="3" data-page-node-id="LGED8xf03x7MHRuKAyDGEF">档位一：VADG 联合 5 色（1 半透明）314 B / PNG-8 2 bit 346 B / WebP Q10 634 B</td></tr>
+      <tr data-page-node-id="2q0DHcxwuK9Cx1qekxvHim">
+        <td data-page-node-id="KiHy3fc83HClAhu0Dkpmje">
+          <figure data-page-node-id="6uVIBtSmDoqHn7NCMvBpQs">
+            <canvas class="vadg-view" data-vadg-file="vadg-joint-5c-1s.vadg" width="64" height="64" data-page-node-id="fPtvh8oZqk3tsZmcB8Rpmn"></canvas>
+            <figcaption data-page-node-id="64n1FTT8iOAiQsGTCPTBdu"><span class="format" data-page-node-id="WIUwmNhUsH6CXupX6hIEEf">VADG 5 色联合盘</span>（5 项：透明 1 + 半透明 1 + 不透明 3） · <span class="size" data-page-node-id="JH7zIdmMr7budfzFXS6TcX">314 B</span></figcaption>
+          </figure>
+        </td>
+        <td data-page-node-id="JdzkJaRkfsIt3IJWCm6tJi">
+          <figure data-page-node-id="RvOXGITOJkrSFKbCj2PvW2">
+            <img src="assets/png8-2bit.png" alt="PNG-8 2bit" loading="lazy" data-page-node-id="GaQvHaAYlO4JO1yfqDRiSf">
+            <figcaption data-page-node-id="85VCBgCCh6yCC3UJT8UUoh"><span class="format" data-page-node-id="6HRJwqaelWqmKyUPbFJiEQ">PNG-8 2 bit</span>（4 色，2 bit 索引 + tRNS） · <span class="size" data-page-node-id="ZQtTbvFL1zAwE9fBELfzTg">346 B</span></figcaption>
+          </figure>
+        </td>
+        <td data-page-node-id="ZeDRs0uhpmHo0hnZeGEA9W">
+          <figure data-page-node-id="ZctYgNEilCpw6FgZ045Q3c">
+            <img src="assets/webp-q10.webp" alt="WebP Q10" loading="lazy" data-page-node-id="fvuPf2UVxcfBbeoV8X0PtN">
+            <figcaption data-page-node-id="atjNX23GlNNFEFo0JrU7di"><span class="format" data-page-node-id="GRZyJON5ks9TvYtYU39keX">WebP Q10</span>（有损，lossy） · <span class="size" data-page-node-id="aRv5k4gD71EsfqfaoAgW09">634 B</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+      <tr class="group-row" data-page-node-id="jzJbAFZivdVpZHmsssYLqv"><td colspan="3" data-page-node-id="8qpocyAKsp8UVp9KutshEa">档位二：VADG 联合 6 色（2 半透明）361 B / PNG-8 3 bit 449 B / WebP Q20 672 B</td></tr>
+      <tr data-page-node-id="0J783aDoKG6lUBcEnQj4Zk">
+        <td data-page-node-id="CSEdecLFGWtS2bYC8Li5Kp">
+          <figure data-page-node-id="HATxSHELHVXcfbjmP2K8eJ">
+            <canvas class="vadg-view" data-vadg-file="vadg-joint-6c-2s.vadg" width="64" height="64" data-page-node-id="4gQyT47BNLCcvaW19nZStR"></canvas>
+            <figcaption data-page-node-id="r3rgRbcUJ38syDZbaHunuG"><span class="format" data-page-node-id="tnTAWA4OCkD3RyojQTxJD1">VADG 6 色联合盘</span>（6 项：透明 1 + 半透明 2 + 不透明 3） · <span class="size" data-page-node-id="7aHuQXz4qk08C6KCVOMWAk">361 B</span></figcaption>
+          </figure>
+        </td>
+        <td data-page-node-id="Jo5raNwxmcZXGXry98otCZ">
+          <figure data-page-node-id="Sj0TA4j6kcmUi4H27bxGDO">
+            <img src="assets/png8-3bit.png" alt="PNG-8 3bit" loading="lazy" data-page-node-id="b9Hkm8OVxiLx1bszZAXbUi">
+            <figcaption data-page-node-id="KhUw2Vbag0XkijwfjTrUTf"><span class="format" data-page-node-id="EFbhgWEAXbgkitdwXwpV9I">PNG-8 3 bit</span>（8 色，8 bit 索引 + tRNS） · <span class="size" data-page-node-id="YcjcmgQyRUGQEJFjyKxnVF">449 B</span></figcaption>
+          </figure>
+        </td>
+        <td data-page-node-id="tvlHrDKytsQ5icF3DMnf1p">
+          <figure data-page-node-id="lNi3Iai2rRgvT2ag9AkwgT">
+            <img src="assets/webp-q20.webp" alt="WebP Q20" loading="lazy" data-page-node-id="bGfkdkkVDX6oPcWzBAxe9P">
+            <figcaption data-page-node-id="lY33q5o65WefBffFsWDJGk"><span class="format" data-page-node-id="n0TmGddRVkMB9f0F3WmzOS">WebP Q20</span>（有损，lossy） · <span class="size" data-page-node-id="GWOmPir6nNt4dLyMvOUeDX">672 B</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+      <tr class="group-row"><td colspan="3">档位三：VADG 联合 7 色（3 半透明）386 B / PNG-8 4 bit 638 B / WebP Q30 710 B</td></tr>
+      <tr>
+        <td>
+          <figure>
+            <canvas class="vadg-view" data-vadg-file="vadg-joint-7c-3s.vadg" width="64" height="64"></canvas>
+            <figcaption><span class="format">VADG 7 色联合盘</span>（7 项：透明 1 + 半透明 3 + 不透明 3） · <span class="size">386 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/png8-4bit.png" alt="PNG-8 4bit" loading="lazy">
+            <figcaption><span class="format">PNG-8 4 bit</span>（16 色，4 bit 索引 + tRNS） · <span class="size">638 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/webp-q30.webp" alt="WebP Q30" loading="lazy">
+            <figcaption><span class="format">WebP Q30</span>（有损，lossy） · <span class="size">710 B</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 data-page-node-id="cCBF9IVDw5DJqSyp02612M">全部样本</h2>
+  <table class="all-table" data-page-node-id="xQJvEiuZJwBlvVhWhraHw4">
+    <thead data-page-node-id="hztgYgklVJlikmdalXc6Ua">
+      <tr data-page-node-id="RMGOg6cdjr05eaUz7SqjKc"><th data-page-node-id="4uPXifDXF9i96MHkLLKGSp">VADG（联合 RGBA 盘 5/6/7 色，含 1/2/3 半透明）</th><th data-page-node-id="42onxrp7k8gvQpKA9Ay7qO">PNG-8</th><th data-page-node-id="8xGqqtWGFrJQO1wg0u5Alu">WebP（有损质量）</th></tr>
+    </thead>
+    <tbody data-page-node-id="UCezExg5fMpGLxHbVnFz93">
+      <tr data-page-node-id="AgUPAfEeWT7fXACap8urrw">
+        <td data-page-node-id="621jbDhO4MOIFHpbhcBlOW"><div class="sample-list" data-page-node-id="rqrre8nGMNelH2b7IHe7ag">
+          <div class="sample highlight" data-page-node-id="llHBysamISYlO6Q87MoKmd"><canvas class="vadg-view" data-vadg-file="vadg-joint-5c-1s.vadg" width="64" height="64" data-page-node-id="f0r7Xey2XuK5HSv20MbaqJ"></canvas><b data-page-node-id="FYv421A4XpAHgCjNaOjHKF">5 色 / 1 半</b><span class="s" data-page-node-id="hGJvsBFgEbZyNrKlVHNx2B">314 B</span></div>
+          <div class="sample highlight" data-page-node-id="pVLcd4nfafFILoTxgCKAJK"><canvas class="vadg-view" data-vadg-file="vadg-joint-6c-2s.vadg" width="64" height="64" data-page-node-id="TJxDsmF4irlNTybs3fsZeJ"></canvas><b data-page-node-id="Xi78mKntb6W5PRItQQpQ0n">6 色 / 2 半</b><span class="s" data-page-node-id="d814pTzlvBxyLTzCYKte3D">361 B</span></div>
+          <div class="sample highlight" data-page-node-id="pCSZlFKR1pnTRtlaEe89xK"><canvas class="vadg-view" data-vadg-file="vadg-joint-7c-3s.vadg" width="64" height="64" data-page-node-id="q064NUj7St2ydZlNZmUgb2"></canvas><b data-page-node-id="dMXOcBafCG38yYSfIBjhZX">7 色 / 3 半</b><span class="s" data-page-node-id="SuH4rzcaosgWZ5wizTiUrS">386 B</span></div>
+        </div></td>
+        <td data-page-node-id="avVmV7jHngiWk9nJJ2SyXk"><div class="sample-list" data-page-node-id="mDnkXANBuuENt60Ur68glk">
+          <div class="sample highlight" data-page-node-id="XT1ZtALDPYI3hzDB1V0vmx"><img src="assets/png8-2bit.png" alt="PNG-8 2bit" data-page-node-id="dH8p5JXA2lJSQdTsDcP5AM"><b data-page-node-id="GF6JEn1YhufZuO9PMx8nOH">2 bit</b><span class="s" data-page-node-id="goPiAZ5vMS17nnwvoGMU0d">346 B</span></div>
+          <div class="sample highlight" data-page-node-id="BNeIUEDrvx9n2wUWldllZE"><img src="assets/png8-3bit.png" alt="PNG-8 3bit" data-page-node-id="Uie4munIZcXBeUY2bKEHLG"><b data-page-node-id="LDTaLhQje2uWVHnvMtSRd6">3 bit</b><span class="s" data-page-node-id="Ss4TC3DK0U9WXT7o7LyFgI">449 B</span></div>
+          <div class="sample highlight" data-page-node-id="GGWn6FISLfztUMvUy9NXFL"><img src="assets/png8-4bit.png" alt="PNG-8 4bit" data-page-node-id="uMMLFHJHzBt0SPxdRgWlk4"><b data-page-node-id="aQkPp0z0d4kAimZC8GDFpH">4 bit</b><span class="s" data-page-node-id="R4CDrZedxbIzdPk4vg063a">638 B</span></div>
+        </div></td>
+        <td data-page-node-id="dfayokS7w2kHc2Cx8i1xpW"><div class="sample-list" data-page-node-id="gPA23KDg66eTRjRtt2wmeN">
+          <div class="sample highlight" data-page-node-id="MHPrwNcwWGppOwq7aJ6sTZ"><img src="assets/webp-q10.webp" alt="WebP Q10" data-page-node-id="lP9I2mjyAEowCuYtHqS49H"><b data-page-node-id="hzdqG8yGcpuqbaOrETEvbC">Q10</b><span class="s" data-page-node-id="UHZZW53psffHPLfFWIHwPB">634 B</span></div>
+          <div class="sample highlight" data-page-node-id="QPFlzBzak67F3ekakiKgrp"><img src="assets/webp-q20.webp" alt="WebP Q20" data-page-node-id="4PNBbAbIiJHAf0xKlr4JyG"><b data-page-node-id="iSnT6C9cjkoXe1RgGVcSOc">Q20</b><span class="s" data-page-node-id="PgPhng7kpZQtjxMFCKLnSP">672 B</span></div>
+          <div class="sample highlight" data-page-node-id="UKTaNY7usvuqwnDTTkUrHm"><img src="assets/webp-q30.webp" alt="WebP Q30" data-page-node-id="OgB1HDCnQXcJtZvqLHHVIb"><b data-page-node-id="yZALKKz9ZEuPBOIboNKDGB">Q30</b><span class="s" data-page-node-id="gbHn1XzrTkqFFBsOMUZGHo">710 B</span></div>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="notes" data-page-node-id="zzMIyQwrsQ4oLNDoPcUzFg">
+    <span class="legend" data-page-node-id="iRu5v3tQrIVdFqWUFOLcNP">说明：</span>
+    <ul data-page-node-id="emhKvAR26LQPvIYyjsoCeC">
+      <li data-page-node-id="Y7o7c7HRHE2Hyk0RE2gx6M">体积单位为字节（B），取自 <code>samples.json</code> 中生成文件的实际大小；金框标出的样本用于上方同量级对照。</li>
+      <li data-page-node-id="FRXJG5JycFdwAreD018beZ">所有图片预览均为原图 64 × 64 原尺寸 1:1 显示（边框用 outline 绘制，不占用内容尺寸），点击后也只显示原尺寸，不做插值和缩放，便于逐像素观察。</li>
+      <li data-page-node-id="5k93jEbxGIj0vGzZvJ9xvH">PNG-8 只支持 1 bit 透明（tRNS），alpha ≥ 128 视为不透明，868 个半透明/透明像素会变成硬边；VADG 联合盘把 alpha 直接放进调色盘表项（每项自带 RGBA），WebP 保留连续 alpha（源图有 57 级）。PNG 规范只允许 1/2/4/8 bit 索引，因此 3 bit 样本使用 8 色调色板并以 8 bit 索引存储，2 bit 与 4 bit 为原生位深。</li>
+      <li data-page-node-id="d7NCSNAoKBLpwmZBPk9wT8">VADG 联合盘总 5 / 6 / 7 色（分别含 1 / 2 / 3 项半透明）为 314 / 361 / 386 B，PNG-8 2/3/4 bit 为 346 / 449 / 638 B，WebP Q10/Q20/Q30 为 634 / 672 / 710 B。三档 VADG 都小于对应的 PNG-8 与 WebP 样本；半透明槽从 1 增至 3，边缘出现更多中间 alpha 过渡，抗锯齿更平滑；生成时把全透明像素无意义的 RGB 归零，避免其被映射到半透明表项而在透明背景上形成光晕。最大档 386 B 仍不到 PNG-8 4 bit（638 B）的 61%，约为 WebP Q30（710 B）的 54%。</li>
+      <li>VADG 图片由页面加载 <code data-page-node-id="0nbP6z7XnnD0wScNUhLIKZ">vadg-decode.min.js</code> 后用 <code data-page-node-id="SzqwkIsFKLK9siC3SKAOE9">VADG.render()</code> 解码绘制在 canvas 上；浏览器本身不原生支持 .vadg。样本以 base64 内嵌于 <code data-page-node-id="3qCoY3HfhgCApGCMSaTwg6">vadg-samples.js</code>，因此直接用 file:// 打开本页也能显示。新版编码器输出 v1.1 紧凑层格式，本页的 <code>vadg-decode.min.js</code> 已按当前 codec-lib 源码重新打包。</li>
+      <li>重新生成：替换 <code>assets/source.png</code> 后，依次运行 <code>python generate_samples.py</code> 与 <code>node encode_vadg.mjs</code>（联合盘总 5/6/7 色，分别含 1/2/3 半透明项），再按 <code>samples.json</code> 更新本页的体积数字。若编码器输出 v1.1 文件，还需在 <code>JavaScript/usage-demo</code> 下运行 <code>npm run build:decode</code> 重新打包解码器并覆盖本目录的 <code>vadg-decode.min.js</code>。</li>
+    </ul>
+  </div>
+
+  <hr style="border:0;border-top:1px solid #8f959b;margin:32px 0 8px;">
+  <h2>第二组：单色图标 Download_icon puple_64x64.png</h2>
+  <div class="intro">
+    <p><b>源图：</b><img class="source-img" src="assets/source-mono.png" alt="源图 Download_icon puple_64x64.png"><code>Download_icon puple_64x64.png</code>，64 × 64 索引色 PNG，1,871 B，紫色单色下载箭头。调色盘 tRNS 有 130 级 alpha：2,370 px 半透明/透明，1,726 px 不透明，边缘为连续抗锯齿。预览仍按原图 64 × 64 原尺寸显示。</p>
+    <p><b>对比方法：</b>与第一组相同：VADG 同样使用 viewer 的联合调色盘模式：INDEXED，颜色与 alpha 合并为一张 RGBA 表，优化后的当前算法选色 3/4/5 项，并显式预留 1/2/3 项半透明（单色图只有一个不透明色，其余槽位全部用于 alpha 级），联合层用 S8 位平面编码，无独立 Alpha 层；PNG-8 用 median-cut 量化、无抖动，1/2/3 bit；WebP 用 libwebp method=6 有损编码，质量 10%–30%。本组按档位对齐观察边缘过渡，VADG 档位包含更多 alpha 级，体积不再小于 PNG-8，但仍远低于 WebP。</p>
+  </div>
+
+  <h2>逐档对照</h2>
+  <table>
+    <thead>
+      <tr><th>VADG</th><th>PNG-8</th><th>WebP（有损）</th></tr>
+    </thead>
+    <tbody>
+      <tr class="group-row"><td colspan="3">第 1 档：VADG 联合 3 色（1 半透明）355 B / PNG-8 1 bit 304 B / WebP Q10 1,186 B</td></tr>
+      <tr>
+        <td>
+          <figure>
+            <canvas class="vadg-view" data-vadg-file="mono-vadg-joint-3c-1s.vadg" width="64" height="64"></canvas>
+            <figcaption><span class="format">VADG 3 色联合盘</span>（3 项：透明 1 + 半透明 1 + 不透明 1，无独立 Alpha 层） · <span class="size">355 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/mono-png8-1bit.png" alt="单色 PNG-8 1bit" loading="lazy">
+            <figcaption><span class="format">PNG-8 1 bit</span>（2 色，1 bit 索引 + tRNS） · <span class="size">304 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/mono-webp-q10.webp" alt="单色 WebP Q10" loading="lazy">
+            <figcaption><span class="format">WebP Q10</span>（有损，lossy） · <span class="size">1,186 B</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+      <tr class="group-row"><td colspan="3">第 2 档：VADG 联合 4 色（2 半透明）400 B / PNG-8 2 bit 316 B / WebP Q20 1,240 B</td></tr>
+      <tr>
+        <td>
+          <figure>
+            <canvas class="vadg-view" data-vadg-file="mono-vadg-joint-4c-2s.vadg" width="64" height="64"></canvas>
+            <figcaption><span class="format">VADG 4 色联合盘</span>（4 项：透明 1 + 半透明 2 + 不透明 1，无独立 Alpha 层） · <span class="size">400 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/mono-png8-2bit.png" alt="单色 PNG-8 2bit" loading="lazy">
+            <figcaption><span class="format">PNG-8 2 bit</span>（4 色，2 bit 索引 + tRNS） · <span class="size">316 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/mono-webp-q20.webp" alt="单色 WebP Q20" loading="lazy">
+            <figcaption><span class="format">WebP Q20</span>（有损，lossy） · <span class="size">1,240 B</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+      <tr class="group-row"><td colspan="3">第 3 档：VADG 联合 5 色（3 半透明）527 B / PNG-8 3 bit 337 B / WebP Q30 1,294 B</td></tr>
+      <tr>
+        <td>
+          <figure>
+            <canvas class="vadg-view" data-vadg-file="mono-vadg-joint-5c-3s.vadg" width="64" height="64"></canvas>
+            <figcaption><span class="format">VADG 5 色联合盘</span>（5 项：透明 1 + 半透明 3 + 不透明 1，无独立 Alpha 层） · <span class="size">527 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/mono-png8-3bit.png" alt="单色 PNG-8 3bit" loading="lazy">
+            <figcaption><span class="format">PNG-8 3 bit</span>（8 色，8 bit 索引 + tRNS） · <span class="size">337 B</span></figcaption>
+          </figure>
+        </td>
+        <td>
+          <figure>
+            <img src="assets/mono-webp-q30.webp" alt="单色 WebP Q30" loading="lazy">
+            <figcaption><span class="format">WebP Q30</span>（有损，lossy） · <span class="size">1,294 B</span></figcaption>
+          </figure>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>全部样本</h2>
+  <table class="all-table">
+    <thead>
+      <tr><th>VADG（联合 RGBA 盘 3/4/5 色，含 1/2/3 半透明）</th><th>PNG-8</th><th>WebP（有损质量）</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="sample-list">
+          <div class="sample"><canvas class="vadg-view" data-vadg-file="mono-vadg-joint-3c-1s.vadg" width="64" height="64"></canvas><b>3 色 / 1 半</b><span class="s">355 B</span></div>
+          <div class="sample"><canvas class="vadg-view" data-vadg-file="mono-vadg-joint-4c-2s.vadg" width="64" height="64"></canvas><b>4 色 / 2 半</b><span class="s">400 B</span></div>
+          <div class="sample"><canvas class="vadg-view" data-vadg-file="mono-vadg-joint-5c-3s.vadg" width="64" height="64"></canvas><b>5 色 / 3 半</b><span class="s">527 B</span></div>
+        </div></td>
+        <td><div class="sample-list">
+          <div class="sample"><img src="assets/mono-png8-1bit.png" alt="单色 PNG-8 1bit"><b>1 bit</b><span class="s">304 B</span></div>
+          <div class="sample"><img src="assets/mono-png8-2bit.png" alt="单色 PNG-8 2bit"><b>2 bit</b><span class="s">316 B</span></div>
+          <div class="sample"><img src="assets/mono-png8-3bit.png" alt="单色 PNG-8 3bit"><b>3 bit</b><span class="s">337 B</span></div>
+        </div></td>
+        <td><div class="sample-list">
+          <div class="sample"><img src="assets/mono-webp-q10.webp" alt="单色 WebP Q10"><b>Q10</b><span class="s">1,186 B</span></div>
+          <div class="sample"><img src="assets/mono-webp-q20.webp" alt="单色 WebP Q20"><b>Q20</b><span class="s">1,240 B</span></div>
+          <div class="sample"><img src="assets/mono-webp-q30.webp" alt="单色 WebP Q30"><b>Q30</b><span class="s">1,294 B</span></div>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="notes">
+    <span class="legend">说明：</span>
+    <ul>
+      <li>体积单位为字节（B），取自 <code>samples-mono.json</code>；所有预览均为 64 × 64 原尺寸 1:1。</li>
+      <li>PNG-8 1 bit / 2 bit 用原生索引位深，3 bit 因 PNG 规范限制用 8 色调色板 + 8 bit 索引；alpha ≥ 128 视为不透明，2,370 px 半透明像素变成硬边。VADG 联合盘每项自带 alpha（源图有 130 级），不再固定为 4 级。</li>
+      <li>体积区间：PNG-8 304–337 B、VADG 355–527 B、WebP 1,186–1,294 B。WebP 对这种带大量半透明边缘的单色图标仍然最差；VADG 用更多槽位保留连续 alpha 过渡（3/1、4/2、5/3 档分别有 1/2/3 个半透明表项），体积因此高于固定 1 bit 透明的 PNG-8，但最大档 527 B 仍不到 WebP Q20（1,240 B）的一半。生成时同样把全透明像素无意义的 RGB 归零，避免透明背景出现光晕。</li>
+      <li>重新生成：替换 <code>assets/source-mono.png</code> 后，依次运行 <code>python generate_samples_mono.py</code> 与 <code>node encode_vadg_mono.mjs</code>（联合盘 3/4/5 色，分别含 1/2/3 半透明项），并按 <code>samples-mono.json</code> 更新本页体积。</li>
+    </ul>
+  </div>
+</main>
+
+<div class="zoom-overlay" id="zoom" data-page-node-id="sQ6D64zXhsNAtV5mwkX0zc">
+  <img id="zoom-img" alt="原尺寸预览" data-page-node-id="BJj81E1C04UdTdtQjOdmlj">
+  <div class="zoom-caption" id="zoom-caption" data-page-node-id="9qe9j8onTLzk9h8Zg1jPIj"></div>
+</div>
+
+<script src="vadg-decode.min.js"></script>
+<script src="vadg-samples.js"></script>
+<script src="vadg-samples-mono.js"></script>
+<script>
+(function () {
+  function toBytes(base64) {
+    var binary = atob(base64);
+    var out = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; ++i) out[i] = binary.charCodeAt(i);
+    return out;
+  }
+
+  var canvases = document.querySelectorAll('canvas.vadg-view[data-vadg-file]');
+  canvases.forEach(function (canvas) {
+    var file = canvas.dataset.vadgFile;
+    var samples = Object.assign({}, window.VADG_SAMPLES, window.VADG_SAMPLES_MONO);
+    var data = samples[file];
+    if (!data) {
+      canvas.title = '缺少内嵌样本数据: ' + file;
+      return;
+    }
+    VADG.render(canvas, toBytes(data)).catch(function (err) {
+      canvas.title = 'VADG 解码失败: ' + err.message;
+    });
+  });
+
+  var overlay = document.getElementById('zoom');
+  var zoomImg = document.getElementById('zoom-img');
+  var zoomCaption = document.getElementById('zoom-caption');
+  document.addEventListener('click', function (event) {
+    if (overlay.classList.contains('open')) {
+      overlay.classList.remove('open');
+      return;
+    }
+    var node = event.target.closest('img[src], canvas.vadg-view');
+    if (!node) return;
+    var src, caption;
+    if (node.tagName === 'CANVAS') {
+      src = node.toDataURL('image/png');
+      caption = 'VADG · ' + (node.dataset.vadgFile || 'canvas') + '（浏览器解码结果）';
+    } else {
+      src = node.src;
+      caption = node.alt || '原尺寸预览';
+    }
+    zoomImg.src = src;
+    zoomCaption.textContent = caption + ' · 原尺寸 64×64 — 点击任意位置关闭';
+    overlay.classList.add('open');
+  });
+})();
+</script>
+</body>
+</html>
