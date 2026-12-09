@@ -17,11 +17,12 @@
 ## 目录
 
 - [为什么是 VADG](#为什么是-vadg)
+  - [实测对比](#实测绿色图标三格式对比6464)
+  - [适用场景](#适用场景)
 - [格式概览](#格式概览)
 - [压缩方案与选型](#压缩方案与选型)
-- [一个最小 VADG 文件（含适用领域）](#一个最小-vadg-文件含适用领域)
 - [仓库结构与构建](#仓库结构与构建)
-- [浏览器端解码与转码](#浏览器端解码与转码)
+- [编解码器使用](#编解码器使用)
 - [版本与兼容性策略](#版本与兼容性策略)
 - [实现安全须知](#实现安全须知)
 - [解码器一致性等级](#解码器一致性等级)
@@ -77,6 +78,15 @@ VADG 把"省体积"与"改像素"彻底分开：
 
 > 该对比为特定样本上的实测，用于说明设计取舍；实际选型请以目标素材集上的体积与质量实测为准。
 
+### 适用场景
+
+VADG 专注 UI 界面图与图标，颜色数少、低位深下优势明显。在小尺寸图标领域，VADG 体积可接近 SVG——适用于没有 SVG 支持的嵌入式环境，且解码器体积远小于 SVG 解码器。它明确**不**面向照片、动画与隔行扫描——这些场景 PNG / JPEG / WebP 已有成熟生态与更优的体积/质量取舍。
+
+- **适合**：UI 图标 / 精灵图 / 贴图（近二元 alpha + 抗锯齿）；按钮 / 卡片 / 界面装饰元素（需与设计 token 精确一致）；需精确控制调色盘的像素艺术；需"按位深预算归档"的 UI 资产（同一图输出 1/3/8/16bit alpha 多个规格）。
+- **不适合**：动画 / 多帧（`flags.bit3` 预留且必须为 0）；隔行扫描（只允许 `interlace_method = 0`）；照片 / 连续色调资源；追求即插即用生态兼容的场景（尚无浏览器与主流图像库原生支持，需自带解码器）。
+
+至于格式布局本身——签名、头字段、块顺序、调色盘项数推导——都是编解码器负责的实现细节，无需手工构造或检视；实际用法见[编解码器使用](#编解码器使用)。
+
 ---
 
 ## 格式概览
@@ -121,20 +131,6 @@ VADG 是一种**开放格式**：它规定的是"如何把一张图的组织方�
 | `R4` | INDEXED | 极小图或需 L1 兼容 | `S0` | `S0` |
 
 > 索引色模式与非索引色模式的分界点约为调色盘接近填满（索引位深 ≥ 8）；UI 素材色数少，索引色模式明显更优。评估总体积必须比较完整文件字节数——`compression_ratio` 是逐层字段，不反映调色盘省略带来的收益。
-
----
-
-## 一个最小 VADG 文件（含适用领域）
-
-以 2×2 索引色图为例（详见规格附录 B）：9 字节签名 + 27 字节头（含 CRC）+ `RGB_PLT`（调色盘）+ `RGB_LYR`（图层）+ `IEND`。头字段写完即可确定：用不用调色盘、有没有 alpha、各层多少位、各层怎么压、块按什么顺序出现——全部不需要外部配置。调色盘项数不入头，由块长 ÷ 每项字节数推导，允许非 2 的幂（如 5 色只需 5 项，位深 3bit）。
-
-### 适用领域
-
-VADG 专注 UI 界面图与图标，颜色数少、低位深下优势明显。在**小尺寸图标**领域，VADG 体积可接近 SVG，适用于没有 SVG 支持的领域（嵌入式），且解码器体积远小于 SVG 解码器。它不追求照片、动画、隔行等宽泛场景——这些场景 PNG / JPEG / WebP 已有成熟生态与更优体积。
-
-**适合**：UI 图标 / 精灵图 / 贴图（近二元 alpha + 抗锯齿）；按钮 / 卡片 / 界面装饰元素（需与设计 token 精确一致）；需精确控制调色盘的像素艺术；需"按位深预算归档"的 UI 资产（同一图输出 1/3/8/16bit alpha 多个规格）。
-
-**不适合**：动画 / 多帧（`flags.bit3` 预留且必须为 0）；隔行扫描（只允许 `interlace_method = 0`）；照片 / 连续色调资源；追求即插即用生态兼容的场景（VADG 尚无浏览器与主流图像库原生支持，需自带解码器）。
 
 ---
 
@@ -196,9 +192,44 @@ release/v1.1.0/
 
 ---
 
-## 浏览器端解码与转码
+## 编解码器使用
 
-`JavaScript/codec-lib/` 存放供引用的库文件，单文件均为 IIFE、零外部依赖。静态页面引入后，一个 canvas 加一个 URL 即可显示：
+格式细节全部封装在库内：应用层只面对 RGBA8888 像素与完整的 `.vadg` 文件。两端都提供**自动编码器**——给它像素，它自动统计颜色 / Alpha 级数、选最小可行位深、穷举所有合法方案并比较联合 RGBA 盘候选，最终保留体积最小的文件。绝大多数情况下无需手工设置任何字段。
+
+### C++
+
+C ABI 见 `C_C++/codec-lib/include/vadg_codec.h`；所有调用成功返回 `VADG_OK`（0），并通过 `VadgStatusInfo` 给出诊断信息。链接静态库或动态库，并释放库返回的每个缓冲区。
+
+```cpp
+#include "vadg_codec.h"
+
+// src: RGBA8888 像素，自上而下、行内自左向右，共 width*height*4 字节
+VadgBuffer file{};
+VadgStatusInfo status{};
+VadgAutoResult chosen{};
+if (encodeVadgAuto(src, width * height * 4, width, height,
+                   &file, &status, &chosen) != VADG_OK) {
+    fprintf(stderr, "encode failed: %s\n", status.message);
+} else {
+    save("image.vadg", file.data, file.size);   // 自行实现文件写入
+    vadgBufferFree(&file);
+}
+
+// 将完整 .vadg 文件解码回 RGBA8888
+VadgImage image{};
+if (decodeVadg(bytes.data(), bytes.size(), &image, &status) == VADG_OK) {
+    use(image.rgba, image.width, image.height);  // 自行实现渲染
+    vadgImageFree(&image);
+}
+```
+
+`encodeVadgAuto()` 是最简的一键入口，`chosen` 回报实际选用的位深与方案。需要精细控制时，先调用 `vadgEncodeParamsInit()`，再以自定义 `VadgEncodeParams` 调用 `encodeVadg()`。仅解码构建不包含任何编码符号。
+
+### JavaScript
+
+`JavaScript/codec-lib/` 提供零依赖的单文件构建：`vadg-decode.min.js` 暴露全局 `VADG`，`vadg-all.min.js` 额外暴露 `VADGEncoder`。
+
+在 canvas 上显示文件：
 
 ```html
 <canvas id="view"></canvas>
@@ -206,11 +237,11 @@ release/v1.1.0/
 <script>VADG.render('#view', './image.vadg');</script>
 ```
 
-转码 PNG/JPEG/WebP 等为 `.vadg`：
+把用户选择的图片转码为 `.vadg`：
 
 ```html
 <input id="file" type="file" accept="image/*">
-<script src="./vadg-encode.min.js"></script>
+<script src="./vadg-all.min.js"></script>
 <script>
   document.getElementById('file').addEventListener('change', async (e) => {
     VADGEncoder.downloadVadg(await VADGEncoder.imageToVadg(e.target.files[0]), 'image.vadg');
@@ -218,11 +249,9 @@ release/v1.1.0/
 </script>
 ```
 
-**一键自动优化**：`encodeVadgAuto` 只需输入解码后的 RGBA8888 字节流，编码器自动统计颜色 / Alpha 级数、聚类相近色后选最小位深（如全不透明图去掉 Alpha 层），并穷举所有合法方案取体积最小者；Rev.24 起还用同一次量化构造联合 RGBA 盘候选，与双层盘比较完整文件字节数后择小。C++ 通过 `VadgAutoResult` 回报所选参数，JS 用 `encodeVadgAutoDetailed()` 返回分析信息（`analysis.jointPalette`）。三端 viewer 均有"自动优化生成"按钮，两端输出逐字节一致。
+底层 API：`decodeVadg(bytes)` 返回 `{ width, height, rgba, ... }`；`encodeVadgAuto({ width, height, rgba })` 返回编码字节；`encodeVadgAutoDetailed()` 额外返回所选参数与分析信息。图片已在 `<img>` / `File` 中时可用 `imageToVadg()`。完整 API 见 `JavaScript/codec-lib/README.md`。
 
-**手动限制联合盘大小**：浏览器 viewer 提供"联合盘颜色数 N" + "半透明色保留数"。全透明像素合并为唯一一项，半透明色独占保留数个槽（默认 `max(0, floor(log2(N/8)))`：N<16 为 0、16–31 为 1、32–63 为 2、64–127 为 3、128–255 为 4、256 起为 5，改动 N 时自动更新，可手动覆盖），不透明色独占其余槽位、两类互不挤占。代表值从真实 Alpha 直方图按频率加权聚类取得（非等距固定档位）；相近到肉眼不可分辨的 RGB 按感知距离并入其一；当某类组合数多于槽位且前若干项覆盖该类像素超过 80% 时直接取高频项保住轮廓，否则按"感知色组 → 精确 RGB → 追加 Alpha 档"三级去重后用 `count^0.5 × 距离²` 选种分配；其余空槽按重建误差补齐；最终按 Morton RGB 局部性排序（Alpha 作次级键）再映射索引，改善 S8 位平面上下文压缩（无损，S0 体积不变，手工指定调色盘不重排）。库 API 为 `buildJointPaletteLimited()` 或 `encodeVadg({jointMaxColors, jointSemiColorCount, jointColorMergeEpsilon, jointOutlineCoverage})`。
-
-API 细节见 `JavaScript/codec-lib/README.md`，构建 / 测试与页面说明见 `JavaScript/usage-demo/README.md`。
+相同像素下，两种语言实现的输出逐字节一致；构建 / 测试与页面说明见 `JavaScript/usage-demo/README.md`。
 
 ---
 

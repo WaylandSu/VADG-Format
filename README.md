@@ -17,11 +17,12 @@
 ## Table of Contents
 
 - [Why VADG](#why-vadg)
+  - [Measured Comparison](#measured-comparison-green-icon-6464)
+  - [Where It Fits](#where-it-fits)
 - [Format Overview](#format-overview)
 - [Schemes and Selection](#schemes-and-selection)
-- [A Minimal VADG File (and Target Domains)](#a-minimal-vadg-file-and-target-domains)
 - [Repository Layout and Build](#repository-layout-and-build)
-- [Browser Decoding and Transcoding](#browser-decoding-and-transcoding)
+- [Using the Codec](#using-the-codec)
 - [Versioning and Compatibility Policy](#versioning-and-compatibility-policy)
 - [Implementation Safety Notes](#implementation-safety-notes)
 - [Decoder Conformance Levels](#decoder-conformance-levels)
@@ -77,6 +78,15 @@ All three VADG tiers are smaller than their PNG-8 and WebP counterparts; the lar
 
 > This is a measurement on a specific sample, illustrating design trade-offs. For real selection decisions, measure size and quality on your own asset set.
 
+### Where It Fits
+
+VADG focuses on UI graphics and icons, where low color counts and low bit depths give clear advantages. At small icon sizes its files can approach SVG in size — useful on embedded systems without SVG support — while its decoder is far smaller than an SVG decoder. It deliberately does **not** target photographs, animation or interlacing, which already have mature ecosystems and better size/quality trade-offs in PNG / JPEG / WebP.
+
+- **Good fits**: UI icons / sprites / textures (near-binary alpha + antialiasing); buttons / cards / decorative UI elements that must match design tokens exactly; pixel art with precise palette control; UI assets archived "to a bit-depth budget" (the same image exported at 1/3/8/16-bit alpha).
+- **Poor fits**: animation / multi-frame (`flags.bit3` is reserved and must be 0); interlacing (only `interlace_method = 0` is allowed); photographs / continuous-tone assets; plug-and-play compatibility scenarios (no native browser or image-library support yet — you ship a decoder).
+
+The format layout itself — signature, header fields, chunk order, palette entry derivation — is an implementation detail handled entirely by the encoder and decoder. You do not need to construct or inspect it by hand; see [Using the Codec](#using-the-codec) for the actual API.
+
 ---
 
 ## Format Overview
@@ -121,20 +131,6 @@ The following are **empirical recommendations** (not written into files, not for
 | `R4` | INDEXED | very small images or L1 compatibility | `S0` | `S0` |
 
 > The boundary between indexed and non-indexed modes is roughly where the palette approaches fullness (index bit depth ≥ 8); UI assets have few colors, so INDEXED is clearly better. Evaluating total size must compare complete file bytes — `compression_ratio` is a per-layer field and does not reflect gains from omitting palette data.
-
----
-
-## A Minimal VADG File (and Target Domains)
-
-Take a 2×2 indexed image as an example (see specification Appendix B): a 9-byte signature + a 27-byte header (including CRC) + `RGB_PLT` (palette) + `RGB_LYR` (layer) + `IEND`. Once the header is written, everything is determined: whether a palette is used, whether alpha exists, each layer's bit depth and compression scheme, and the chunk order — no external configuration needed. The palette entry count is not stored in the header; it is derived from chunk length ÷ bytes per entry, and non-powers of two are allowed (e.g. 5 colors need only 5 entries at 3-bit depth).
-
-### Target Domains
-
-VADG focuses on UI graphics and icons, where low color counts and low bit depths give clear advantages. For **small icons**, VADG files can approach SVG in size, which is useful in environments without SVG support (embedded systems), and its decoder is far smaller than an SVG decoder. It does not target photographs, animation or interlacing — those scenarios already have mature ecosystems and better size/quality trade-offs in PNG / JPEG / WebP.
-
-**Good fits**: UI icons / sprites / textures (near-binary alpha + antialiasing); buttons / cards / decorative UI elements (must match design tokens exactly); pixel art with precise palette control; UI assets archived "to a bit-depth budget" (the same image exported at 1/3/8/16-bit alpha).
-
-**Poor fits**: animation / multi-frame (`flags.bit3` is reserved and must be 0); interlacing (only `interlace_method = 0` is allowed); photographs / continuous-tone assets; scenarios requiring plug-and-play ecosystem compatibility (VADG has no native browser or mainstream image library support yet — you must ship a decoder).
 
 ---
 
@@ -196,9 +192,44 @@ release/v1.1.0/
 
 ---
 
-## Browser Decoding and Transcoding
+## Using the Codec
 
-`JavaScript/codec-lib/` holds the library files for reuse; every single-file build is an IIFE with zero external dependencies. Once included in a static page, a canvas plus a URL is enough to display an image:
+Format details stay behind the library: applications only deal with RGBA8888 pixels and complete `.vadg` files. Both ends ship an **auto encoder** — give it pixels and it counts colors/alpha levels, picks the smallest viable bit depths, tries every legal scheme plus a joint RGBA palette candidate, and keeps the smallest file. You rarely need to set a field by hand.
+
+### C++
+
+The C ABI is in `C_C++/codec-lib/include/vadg_codec.h`; all calls return `VADG_OK` (0) on success and fill a `VadgStatusInfo` with diagnostics. Link the static or dynamic library and free every buffer the library returns.
+
+```cpp
+#include "vadg_codec.h"
+
+// src: RGBA8888 pixels, top-down, row-major, width*height*4 bytes
+VadgBuffer file{};
+VadgStatusInfo status{};
+VadgAutoResult chosen{};
+if (encodeVadgAuto(src, width * height * 4, width, height,
+                   &file, &status, &chosen) != VADG_OK) {
+    fprintf(stderr, "encode failed: %s\n", status.message);
+} else {
+    save("image.vadg", file.data, file.size);   // your own I/O
+    vadgBufferFree(&file);
+}
+
+// Decode a whole .vadg file back to RGBA8888
+VadgImage image{};
+if (decodeVadg(bytes.data(), bytes.size(), &image, &status) == VADG_OK) {
+    use(image.rgba, image.width, image.height);  // your own renderer
+    vadgImageFree(&image);
+}
+```
+
+`encodeVadgAuto()` is the one-call path; `chosen` reports the bit depths and schemes actually used. For explicit control, call `vadgEncodeParamsInit()` then `encodeVadg()` with your own `VadgEncodeParams`. Decode-only builds omit all encode symbols.
+
+### JavaScript
+
+`JavaScript/codec-lib/` provides zero-dependency single-file builds. `vadg-decode.min.js` exposes the global `VADG`; `vadg-all.min.js` adds `VADGEncoder`.
+
+Display a file on a canvas:
 
 ```html
 <canvas id="view"></canvas>
@@ -206,11 +237,11 @@ release/v1.1.0/
 <script>VADG.render('#view', './image.vadg');</script>
 ```
 
-Transcode PNG / JPEG / WebP etc. to `.vadg`:
+Transcode a user-selected image to `.vadg`:
 
 ```html
 <input id="file" type="file" accept="image/*">
-<script src="./vadg-encode.min.js"></script>
+<script src="./vadg-all.min.js"></script>
 <script>
   document.getElementById('file').addEventListener('change', async (e) => {
     VADGEncoder.downloadVadg(await VADGEncoder.imageToVadg(e.target.files[0]), 'image.vadg');
@@ -218,11 +249,9 @@ Transcode PNG / JPEG / WebP etc. to `.vadg`:
 </script>
 ```
 
-**One-click auto optimization**: `encodeVadgAuto` takes decoded RGBA8888 bytes; the encoder counts distinct color / alpha levels, clusters near-identical colors and chooses the minimum bit depth (e.g. drops the alpha layer entirely for a fully opaque image), then exhaustively evaluates all legal schemes for the smallest result. Since Rev.24 it also builds a joint RGBA palette candidate from the same quantization and compares complete file bytes against the two-layer scheme. C++ reports the chosen parameters through `VadgAutoResult`; JS returns analysis information via `encodeVadgAutoDetailed()` (`analysis.jointPalette`). All three viewers have an "auto optimize" button, and both language implementations produce byte-for-byte identical output.
+Low-level API: `decodeVadg(bytes)` returns `{ width, height, rgba, ... }`; `encodeVadgAuto({ width, height, rgba })` returns encoded bytes; `encodeVadgAutoDetailed()` adds the chosen options and analysis. For images already in an `<img>` / `File`, use `imageToVadg()`. Full API: `JavaScript/codec-lib/README.md`.
 
-**Manually limiting the joint palette size**: the browser viewer offers "joint palette colors N" plus "semitransparent colors to keep". Fully transparent pixels are merged into a single entry; semitransparent colors exclusively occupy the reserved slots (default `max(0, floor(log2(N/8)))`: 0 for N<16, 1 for 16–31, 2 for 32–63, 3 for 64–127, 4 for 128–255, 5 from 256; updated automatically when N changes and manually overridable); opaque colors take the remaining slots, and the two classes never compete. Representative values come from frequency-weighted clustering of the real alpha histogram (not equidistant fixed steps); RGB values indistinguishable to the eye are merged by perceptual distance; when a class has more combinations than slots and its first few entries cover over 80% of that class's pixels, the high-frequency entries are taken directly to preserve the silhouette, otherwise slots are assigned after three-level deduplication ("perceptual color group → exact RGB → appended alpha level") using `count^0.5 × distance²` as the selection score; remaining empty slots are filled by reconstruction error; finally slots are sorted by Morton RGB locality (alpha as secondary key) before index mapping, improving S8 bit-plane context compression (lossless, S0 size unchanged, manually specified palettes are not reordered). The library API is `buildJointPaletteLimited()` or `encodeVadg({jointMaxColors, jointSemiColorCount, jointColorMergeEpsilon, jointOutlineCoverage})`.
-
-For API details see `JavaScript/codec-lib/README.md`; for build / test and page instructions see `JavaScript/usage-demo/README.md`.
+Both language implementations produce byte-for-byte identical output for the same pixels; build / test and demo-page instructions are in `JavaScript/usage-demo/README.md`.
 
 ---
 
