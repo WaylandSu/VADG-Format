@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VADG 查看器 / 转码器</title>
-  <style>
+  <style id="i18n-rtl-style">
     :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
     body { margin: 0; padding: 32px; background: #f7f7f5; color: #2c2c2a; }
     main { max-width: 1100px; margin: 0 auto; }
@@ -82,37 +82,53 @@
     .alpha-checker { width: 44px; height: 28px; display: inline-block; border: 1px solid #cfcdc5; border-radius: 5px; background-image: linear-gradient(45deg, #d6d4ce 25%, transparent 25%), linear-gradient(-45deg, #d6d4ce 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d6d4ce 75%), linear-gradient(-45deg, transparent 75%, #d6d4ce 75%); background-size: 10px 10px; background-position: 0 0, 0 5px, 5px -5px, -5px 0; }
     #palette-dialog-preview { display: block; width: 100%; height: 100%; border-radius: 4px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .lang-picker { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 12px; color: #5f5e5a; }
+    .lang-picker select { width: auto; min-width: 120px; }
+    /* RTL support (Arabic): mirror the language row and dialog labels;
+       grid/flex layouts flip automatically via direction: rtl on <html>. */
+    html[dir="rtl"] .lang-picker,
+    html[dir="rtl"] .model-row,
+    html[dir="rtl"] .flag-row,
+    html[dir="rtl"] .dialog-row { direction: rtl; }
+    html[dir="rtl"] .dialog-row > label { width: 48px; text-align: right; }
+    html[dir="rtl"] .dialog-actions { justify-content: flex-start; }
+    html[dir="rtl"] body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
   </style>
 </head>
 <body>
 <main>
-  <h1>VADG 查看器 / 转码器</h1>
-  <p class="subtitle">纯 JavaScript，无需服务器：打开 .vadg 查看，或把 PNG / JPEG / WebP 等图片转成 .vadg 下载。</p>
+  <h1 data-i18n="title">VADG 查看器 / 转码器</h1>
+  <p class="subtitle" data-i18n="subtitle">纯 JavaScript，无需服务器：打开 .vadg 查看，或把 PNG / JPEG / WebP 等图片转成 .vadg 下载。</p>
+
+  <div class="lang-picker">
+    <label for="lang-select" data-i18n="lang.label">语言 / Language</label>
+    <select id="lang-select" aria-label="Language"></select>
+  </div>
 
   <div class="panel">
     <div class="controls">
-      <label class="file-button" for="file">选择文件（.vadg 或图片）</label>
+      <label class="file-button" for="file" data-i18n="file.button">选择文件（.vadg 或图片）</label>
       <input id="file" type="file" accept=".vadg,image/*">
-      <button id="sample" type="button">加载内置样例</button>
-      <button id="encode" type="button" class="primary" disabled>转码为 VADG</button>
-      <button id="encode-auto" type="button" disabled title="无需指定参数：按画质目标自动选择联合调色盘，只生成预览，不会下载">自动转 VADG（画质优先）</button>
-      <button id="save-vadg" type="button" disabled>下载 .vadg</button>
-      <button id="download" type="button" disabled>导出 PNG</button>
+      <button id="sample" type="button" data-i18n="sample">加载内置样例</button>
+      <button id="encode" type="button" class="primary" disabled data-i18n="encode">转码为 VADG</button>
+      <button id="encode-auto" type="button" disabled data-i18n="encode-auto" data-i18n-title="encode-auto.title" title="无需指定参数：按画质目标自动选择联合调色盘，只生成预览，不会下载">自动转 VADG（画质优先）</button>
+      <button id="save-vadg" type="button" disabled data-i18n="save-vadg">下载 .vadg</button>
+      <button id="download" type="button" disabled data-i18n="download">导出 PNG</button>
       <span id="vadg-size" class="size-badge empty">VADG：—</span>
     </div>
-    <div id="dropzone">也可以把 .vadg 或任意常见图片拖到这里</div>
+    <div id="dropzone" data-i18n="dropzone">也可以把 .vadg 或任意常见图片拖到这里</div>
 
     <section class="preview-section">
       <fieldset class="layer-group info-group">
-        <legend>图像预览与文件信息</legend>
+        <legend data-i18n="info.legend">图像预览与文件信息</legend>
         <div class="info-body">
           <div class="preview-wrap">
             <div class="canvas-wrap"><canvas id="preview" width="16" height="16"></canvas></div>
           </div>
           <div class="info-text">
-            <div class="source" id="source-info">尚未加载文件。</div>
-            <div id="quality-score" class="quality-score empty" title="按 CIE Lab 色差计算的感知保真度：明显还原错误的色块会大幅拉低分数">画质打分：—</div>
-            <pre id="info">尚未加载图片。</pre>
+            <div class="source" id="source-info" data-i18n="source.empty">尚未加载文件。</div>
+            <div id="quality-score" class="quality-score empty" data-i18n-title="quality.title" title="按 CIE Lab 色差计算的感知保真度：明显还原错误的色块会大幅拉低分数">画质打分：—</div>
+            <pre id="info" data-i18n="info.empty">尚未加载图片。</pre>
             <div id="status" class="status"></div>
           </div>
         </div>
@@ -120,27 +136,27 @@
     </section>
 
     <section class="encoding-section">
-      <h2>编码参数</h2>
+      <h2 data-i18n="enc.params">编码参数</h2>
       <div class="model-row">
-        <label for="color-model">颜色模型</label>
+        <label for="color-model" data-i18n="color-model">颜色模型</label>
         <select id="color-model" disabled>
-          <option value="0" selected>INDEXED 调色盘（当前仅支持）</option>
-          <option value="1">非索引色模式（未实现转码，暂不可用）</option>
+          <option value="0" selected data-i18n="model.indexed">INDEXED 调色盘（当前仅支持）</option>
+          <option value="1" data-i18n="model.direct">非索引色模式（未实现转码，暂不可用）</option>
         </select>
-        <span class="hint">转码固定使用 INDEXED 调色盘；非索引色压缩尚未实现，因此该下拉框当前禁用。位深表示调色盘索引位深。</span>
+        <span class="hint" data-i18n="model.hint">转码固定使用 INDEXED 调色盘；非索引色压缩尚未实现，因此该下拉框当前禁用。位深表示调色盘索引位深。</span>
       </div>
 
       <div class="flag-row">
-        <label><input id="has-alpha" type="checkbox" checked> 包含 Alpha（flags bit1）</label>
-        <label><input id="joint-palette" type="checkbox"> 联合调色盘 RGBA（flags bit5，仅 INDEXED）</label>
-        <span class="hint">联合模式把 (RGB, Alpha) 合并为一张 RGBA 调色盘；勾选后 RGB / Alpha 两组禁用，启用下方联合盘组。</span>
+        <label><input id="has-alpha" type="checkbox" checked> <span data-i18n="has-alpha">包含 Alpha（flags bit1）</span></label>
+        <label><input id="joint-palette" type="checkbox"> <span data-i18n="joint-palette">联合调色盘 RGBA（flags bit5，仅 INDEXED）</span></label>
+        <span class="hint" data-i18n="joint.flaghint">联合模式把 (RGB, Alpha) 合并为一张 RGBA 调色盘；勾选后 RGB / Alpha 两组禁用，启用下方联合盘组。</span>
       </div>
 
       <div class="layer-groups">
         <fieldset class="layer-group" id="rgb-group">
-          <legend>RGB 层设置（位深 · 压缩方案 · 调色盘）</legend>
+          <legend data-i18n="rgb.legend">RGB 层设置（位深 · 压缩方案 · 调色盘）</legend>
           <div class="grid">
-            <label for="color-depth" id="color-depth-label">颜色位深</label>
+            <label for="color-depth" id="color-depth-label" data-i18n="color-depth">颜色位深</label>
             <select id="color-depth">
               <option value="1">1 bit（2 色）</option>
               <option value="2">2 bit（4 色）</option>
@@ -159,31 +175,31 @@
               <option value="15">15 bit（32768 色）</option>
               <option value="16">16 bit（65536 色）</option>
             </select>
-            <label for="color-scheme">压缩方案</label>
+            <label for="color-scheme" data-i18n="scheme">压缩方案</label>
             <select id="color-scheme">
-              <option value="auto">自动（推荐）</option>
-              <option value="0">S0 无压缩</option>
-              <option value="8">S8 位平面上下文</option>
+              <option value="auto" data-i18n="scheme.auto">自动（推荐）</option>
+              <option value="0" data-i18n="scheme.s0">S0 无压缩</option>
+              <option value="8" data-i18n="scheme.s8">S8 位平面上下文</option>
             </select>
-            <label for="color-palette-method">调色盘选取</label>
+            <label for="color-palette-method" data-i18n="palette.method">调色盘选取</label>
             <select id="color-palette-method">
-              <option value="0" selected>Adaptive（自适应 · 中位切分）</option>
-              <option value="1">Selective（频率优先）</option>
-              <option value="2">Perceptual（感知加权）</option>
-              <option value="3">Dither（自适应 + 抖动）</option>
+              <option value="0" selected data-i18n="method.adaptive">Adaptive（自适应 · 中位切分）</option>
+              <option value="1" data-i18n="method.selective">Selective（频率优先）</option>
+              <option value="2" data-i18n="method.perceptual">Perceptual（感知加权）</option>
+              <option value="3" data-i18n="method.dither">Dither（自适应 + 抖动）</option>
             </select>
           </div>
           <div class="palette-preview">
-            <div class="palette-title"><span id="rgb-palette-title">调色盘预览</span> · <span id="rgb-palette-count">256</span> 色（相近色相邻）</div>
+            <div class="palette-title"><span id="rgb-palette-title" data-i18n="palette.preview">调色盘预览</span> · <span id="rgb-palette-count">256</span> <span data-i18n="palette.colors-suffix">色（相近色相邻）</span></div>
             <canvas id="rgb-palette"></canvas>
           </div>
-          <p class="hint">INDEXED 下按所选方式提取 RGB 调色盘（默认 Adaptive，中位切分），并按空间邻近顺序排列以提升压缩率；点击格子弹出取色框，修改后自动重新编码并刷新预览。压缩方案可选 S0 或 S8，S8 用位平面上下文压缩索引矩阵。改变颜色位深会以原始像素重新量化调色盘；UI 图标这类颜色本就很少的图片，项数可能不变。勾选联合调色盘后本组整体禁用，RGBA 表项改在下方「联合 RGBA 调色盘」组中设置。非索引色模式下位深表示每通道样本位数（1–16），无需调色盘。</p>
+          <p class="hint" data-i18n="rgb.hint">INDEXED 下按所选方式提取 RGB 调色盘（默认 Adaptive，中位切分），并按空间邻近顺序排列以提升压缩率；点击格子弹出取色框，修改后自动重新编码并刷新预览。压缩方案可选 S0 或 S8，S8 用位平面上下文压缩索引矩阵。改变颜色位深会以原始像素重新量化调色盘；UI 图标这类颜色本就很少的图片，项数可能不变。勾选联合调色盘后本组整体禁用，RGBA 表项改在下方「联合 RGBA 调色盘」组中设置。非索引色模式下位深表示每通道样本位数（1–16），无需调色盘。</p>
         </fieldset>
 
         <fieldset class="layer-group" id="alpha-group">
-          <legend id="alpha-group-legend">Alpha 层设置（位深 · 压缩方案 · 调色盘）</legend>
+          <legend id="alpha-group-legend" data-i18n="alpha.legend">Alpha 层设置（位深 · 压缩方案 · 调色盘）</legend>
           <div class="grid">
-            <label for="alpha-depth">Alpha 位深</label>
+            <label for="alpha-depth" data-i18n="alpha-depth-label">Alpha 位深</label>
             <select id="alpha-depth">
               <option value="1">1 bit（2 级）</option>
               <option value="2">2 bit（4 级）</option>
@@ -202,73 +218,73 @@
               <option value="15">15 bit（32768 级）</option>
               <option value="16">16 bit（65536 级）</option>
             </select>
-            <label for="alpha-scheme">压缩方案</label>
+            <label for="alpha-scheme" data-i18n="scheme">压缩方案</label>
             <select id="alpha-scheme">
-              <option value="auto">自动（推荐）</option>
-              <option value="0">S0 无压缩</option>
-              <option value="8">S8 位平面上下文</option>
+              <option value="auto" data-i18n="scheme.auto">自动（推荐）</option>
+              <option value="0" data-i18n="scheme.s0">S0 无压缩</option>
+              <option value="8" data-i18n="scheme.s8">S8 位平面上下文</option>
             </select>
-            <label for="alpha-palette-method">调色盘选取</label>
+            <label for="alpha-palette-method" data-i18n="palette.method">调色盘选取</label>
             <select id="alpha-palette-method">
-              <option value="0" selected>Adaptive（自适应 · 灰度阶梯）</option>
-              <option value="1">Selective（频率优先）</option>
-              <option value="2">Perceptual（感知加权）</option>
-              <option value="3">Dither（自适应 + 抖动）</option>
+              <option value="0" selected data-i18n="method.adaptive-gray">Adaptive（自适应 · 灰度阶梯）</option>
+              <option value="1" data-i18n="method.selective">Selective（频率优先）</option>
+              <option value="2" data-i18n="method.perceptual">Perceptual（感知加权）</option>
+              <option value="3" data-i18n="method.dither">Dither（自适应 + 抖动）</option>
             </select>
           </div>
           <div class="palette-preview">
-            <div class="palette-title"><span id="alpha-palette-title">调色盘预览</span> · <span id="alpha-palette-count">256</span> 级（黑 → 白灰度）</div>
+            <div class="palette-title"><span id="alpha-palette-title" data-i18n="palette.preview">调色盘预览</span> · <span id="alpha-palette-count">256</span> <span data-i18n="palette.levels-suffix">级（黑 → 白灰度）</span></div>
             <canvas id="alpha-palette"></canvas>
           </div>
-          <p class="hint">取消上方「包含 Alpha」会完整移除 Alpha 层（无调色盘、不生成压缩块），体积相应减小。勾选联合调色盘时本组整体禁用：Alpha 不单独成层，透明度改为逐项存在下方联合 RGBA 表项的 A 通道中，半透明色保留数由联合盘组单独指定。独立模式下位深给出可选级别上限 <code>2^d</code>，调色盘选取决定挑哪些级别；点击 Alpha 调色盘格子可修改对应灰度级，修改后自动重新编码并刷新预览。</p>
+          <p class="hint" data-i18n="alpha.hint">取消上方「包含 Alpha」会完整移除 Alpha 层（无调色盘、不生成压缩块），体积相应减小。勾选联合调色盘时本组整体禁用：Alpha 不单独成层，透明度改为逐项存在下方联合 RGBA 表项的 A 通道中，半透明色保留数由联合盘组单独指定。独立模式下位深给出可选级别上限 <code>2^d</code>，调色盘选取决定挑哪些级别；点击 Alpha 调色盘格子可修改对应灰度级，修改后自动重新编码并刷新预览。</p>
         </fieldset>
 
         <fieldset class="layer-group" id="joint-group" disabled>
-          <legend>联合 RGBA 调色盘（bit5）</legend>
+          <legend data-i18n="joint.legend">联合 RGBA 调色盘（bit5）</legend>
           <div class="grid">
-            <label for="joint-max-colors" id="joint-max-colors-label">联合盘颜色数上限（N）</label>
-            <input id="joint-max-colors" type="number" min="2" max="65536" step="1" value="16" title="指定 RGBA 联合盘最多保留多少项；全透明合并为 1 项，其余按频率优先分配，位深由实际项数推导">
-            <label for="joint-semi-count" id="joint-semi-count-label">半透明色保留数</label>
-            <input id="joint-semi-count" type="number" min="0" max="15" step="1" value="0" title="预留给 8 &lt; Alpha &lt; 255 的调色盘格数；不透明色独占剩余槽位，默认 max(0, floor(log2(N/8)))：N&lt;16 为 0，16–31 为 1，32–63 为 2，64–127 为 3，256 起为 5。用户可手动指定；没有半透明像素时禁用并显示 0；N ≤ 32 时为保住色块轮廓会自动缩减；选色后回写盘中实际半透明项数">
-            <label for="joint-palette-method">调色盘选取</label>
-            <select id="joint-palette-method" title="标准方法与独立调色盘同名同义；当前算法保留三类分流、感知合并、轮廓优先与真实 Alpha 直方图">
-              <option value="4" selected>当前算法（三类分流 · 精细选色）</option>
-              <option value="0">Adaptive（自适应 · 中位切分）</option>
-              <option value="1">Selective（频率优先）</option>
-              <option value="2">Perceptual（感知加权）</option>
-              <option value="3">Dither（自适应 + 抖动）</option>
+            <label for="joint-max-colors" id="joint-max-colors-label" data-i18n="joint.max">联合盘颜色数上限（N）</label>
+            <input id="joint-max-colors" type="number" min="2" max="65536" step="1" value="16" data-i18n-title="joint.max.title" title="指定 RGBA 联合盘最多保留多少项；全透明合并为 1 项，其余按频率优先分配，位深由实际项数推导">
+            <label for="joint-semi-count" id="joint-semi-count-label" data-i18n="joint.semi">半透明色保留数</label>
+            <input id="joint-semi-count" type="number" min="0" max="15" step="1" value="0" data-i18n-title="joint.semi.title" title="预留给 8 &lt; Alpha &lt; 255 的调色盘格数；不透明色独占剩余槽位，默认 max(0, floor(log2(N/8)))：N&lt;16 为 0，16–31 为 1，32–63 为 2，64–127 为 3，256 起为 5。用户可手动指定；没有半透明像素时禁用并显示 0；N ≤ 32 时为保住色块轮廓会自动缩减；选色后回写盘中实际半透明项数">
+            <label for="joint-palette-method" data-i18n="palette.method">调色盘选取</label>
+            <select id="joint-palette-method" data-i18n-title="joint.method.title" title="标准方法与独立调色盘同名同义；当前算法保留三类分流、感知合并、轮廓优先与真实 Alpha 直方图">
+              <option value="4" selected data-i18n="method.current">当前算法（三类分流 · 精细选色）</option>
+              <option value="0" data-i18n="method.adaptive">Adaptive（自适应 · 中位切分）</option>
+              <option value="1" data-i18n="method.selective">Selective（频率优先）</option>
+              <option value="2" data-i18n="method.perceptual">Perceptual（感知加权）</option>
+              <option value="3" data-i18n="method.dither">Dither（自适应 + 抖动）</option>
             </select>
-            <label for="joint-color-scheme">压缩方案</label>
+            <label for="joint-color-scheme" data-i18n="scheme">压缩方案</label>
             <select id="joint-color-scheme">
-              <option value="auto">自动（推荐 S8）</option>
-              <option value="0">S0 无压缩</option>
-              <option value="8">S8 位平面上下文（推荐）</option>
+              <option value="auto" data-i18n="scheme.auto-joint">自动（推荐 S8）</option>
+              <option value="0" data-i18n="scheme.s0">S0 无压缩</option>
+              <option value="8" data-i18n="scheme.s8-rec">S8 位平面上下文（推荐）</option>
             </select>
           </div>
           <div class="palette-preview">
-            <div class="palette-title"><span id="joint-palette-title">RGBA 调色盘预览</span> · 实际 <span id="joint-palette-count">—</span> 项（N 为上限，棋盘格 = 透明）<span id="semi-legend" class="semi-legend" hidden> · 红框 = 半透明项（8 &lt; Alpha &lt; 255）</span></div>
+            <div class="palette-title"><span id="joint-palette-title" data-i18n="palette.joint-title">RGBA 调色盘预览</span> <span data-i18n="palette.joint-pre">· 实际</span> <span id="joint-palette-count">—</span> <span data-i18n="palette.joint-suffix">项（N 为上限，棋盘格 = 透明）</span><span id="semi-legend" class="semi-legend" hidden data-i18n-html="semi.legend"> · 红框 = 半透明项（8 &lt; Alpha &lt; 255）</span></div>
             <canvas id="joint-palette-grid"></canvas>
           </div>
-          <p class="hint">按 Alpha 三类分流：全透明/接近全透明合并为 1 项，<code>8 &lt; Alpha &lt; 255</code> 的半透明色独占「半透明色保留数」个槽位，不透明色独占其余槽位，两类互不挤占。「调色盘选取」默认使用当前算法（真实 Alpha 直方图 + 轮廓优先 + 三级去重）；Adaptive / Selective / Perceptual / Dither 为与独立调色盘同义的标准方法，仍遵守三类分流、相近色合并与 Morton 邻近排序，Dither 额外做 Floyd–Steinberg 误差扩散。保留数默认 <code>max(0, floor(log2(N/8)))</code>（N&lt;16 为 0，16–31 为 1，32–63 为 2，64–127 为 3，256 起为 5），改动 N 时会自动更新（手动改过则保持）；原图没有半透明像素（Alpha 全为 255）时该项自动置 0 并禁用，联合盘选色完成后输入框会回写盘中**实际**半透明项数（小 N 或单色图等情况下请求值可能达不到）。状态栏报告实际项数与按 <code>ceil(log2 实际项数)</code> 推导的文件头位深。N 越小体积越小、误差越大。点击格子弹出 RGBA 取色框可逐项改 RGB 与 Alpha。勾选框取消时本组禁用，RGB / Alpha 两组恢复可用。</p>
+          <p class="hint" data-i18n="joint.hint">按 Alpha 三类分流：全透明/接近全透明合并为 1 项，<code>8 &lt; Alpha &lt; 255</code> 的半透明色独占「半透明色保留数」个槽位，不透明色独占其余槽位，两类互不挤占。「调色盘选取」默认使用当前算法（真实 Alpha 直方图 + 轮廓优先 + 三级去重）；Adaptive / Selective / Perceptual / Dither 为与独立调色盘同义的标准方法，仍遵守三类分流、相近色合并与 Morton 邻近排序，Dither 额外做 Floyd–Steinberg 误差扩散。保留数默认 <code>max(0, floor(log2(N/8)))</code>（N&lt;16 为 0，16–31 为 1，32–63 为 2，64–127 为 3，256 起为 5），改动 N 时会自动更新（手动改过则保持）；原图没有半透明像素（Alpha 全为 255）时该项自动置 0 并禁用，联合盘选色完成后输入框会回写盘中**实际**半透明项数（小 N 或单色图等情况下请求值可能达不到）。状态栏报告实际项数与按 <code>ceil(log2 实际项数)</code> 推导的文件头位深。N 越小体积越小、误差越大。点击格子弹出 RGBA 取色框可逐项改 RGB 与 Alpha。勾选框取消时本组禁用，RGB / Alpha 两组恢复可用。</p>
         </fieldset>
 
       </div>
 
-      <p class="hint">改变位深、压缩方案或调色盘方式会即时重新编码并刷新预览，文件信息区的画质打分同步更新。「自动转 VADG（画质优先）」无需参数，只生成预览、不会下载；确认后再点「下载 .vadg」。追求体积选 S8（位平面上下文），适用于 INDEXED 的 Alpha 层、独立 RGB 索引层与联合 RGBA 颜色层。大图会按比例缩小到 2048 px 以内。</p>
+      <p class="hint" data-i18n="bottom.hint">改变位深、压缩方案或调色盘方式会即时重新编码并刷新预览，文件信息区的画质打分同步更新。「自动转 VADG（画质优先）」无需参数，只生成预览、不会下载；确认后再点「下载 .vadg」。追求体积选 S8（位平面上下文），适用于 INDEXED 的 Alpha 层、独立 RGB 索引层与联合 RGBA 颜色层。大图会按比例缩小到 2048 px 以内。</p>
     </section>
 
     <hr>
 
   </div>
 
-  <p class="subtitle">
+  <p class="subtitle" data-i18n-html="footer">
     页面中显示 VADG 只需 <code>VADG.render('#view', './image.vadg')</code>；转码使用 <code>VADGEncoder.imageToVadg(file)</code>。完整说明见 <code>README.md</code>。
   </p>
 </main>
 
 <div id="palette-dialog" class="palette-dialog" role="dialog" aria-modal="true" aria-labelledby="palette-dialog-title" hidden>
   <div class="palette-dialog-card">
-    <div id="palette-dialog-title" class="dialog-title">编辑调色盘项</div>
+    <div id="palette-dialog-title" class="dialog-title" data-i18n="dialog.title">编辑调色盘项</div>
     <div class="dialog-row">
       <label for="palette-dialog-rgb">RGB</label>
       <input id="palette-dialog-rgb" type="color" value="#000000">
@@ -280,13 +296,13 @@
       <input id="palette-dialog-alpha-number" type="number" min="0" max="255" step="1" value="255">
     </div>
     <div class="dialog-row">
-      <label>预览</label>
+      <label data-i18n="dialog.preview">预览</label>
       <span class="alpha-checker"><span id="palette-dialog-preview"></span></span>
       <code id="palette-dialog-rgba-text">rgba(0, 0, 0, 255)</code>
     </div>
     <div class="dialog-actions">
-      <button id="palette-dialog-ok" type="button" class="primary">确定</button>
-      <button id="palette-dialog-cancel" type="button">取消</button>
+      <button id="palette-dialog-ok" type="button" class="primary" data-i18n="dialog.ok">确定</button>
+      <button id="palette-dialog-cancel" type="button" data-i18n="dialog.cancel">取消</button>
     </div>
   </div>
 </div>

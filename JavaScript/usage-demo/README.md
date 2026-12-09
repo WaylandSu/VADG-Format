@@ -10,6 +10,7 @@
 | `test/` | Node 测试：解码、编码、端到端往返与错误路径 |
 | `viewer/viewer.html` | 可直接双击打开的查看 / 转码页面，配套 `viewer.bundle.js`，无需本地服务器 |
 | `viewer/viewer-entry.js` | 页面源码，引用 `../../codec-lib/` 的 ESM 入口，由 esbuild 打包为 `viewer.bundle.js` |
+| `viewer/viewer-i18n.js` | 多语言字典与切换逻辑（联合国 6 语言），已打进 `viewer.bundle.js` |
 
 ## 构建与测试
 
@@ -43,4 +44,6 @@ npm run build   # 重建三个 min 文件与 viewer.bundle.js
 
 页面内置一个 `.vadg` 样例，也支持拖拽。调色盘提取函数 `extractColorPalette` / `extractAlphaPalette` 在 `../codec-lib/` 中公开，可供其他页面复用。
 
-页面使用的是已打包的 `viewer.bundle.js`；修改 `viewer-entry.js` 后需重新运行 `npm run build:viewer`。
+**多语言**：页面支持联合国 6 种工作语言——中文、English、Français、Русский、Español、العربية。首次打开按浏览器 / 系统语言自动选择，也可用页面顶部的「语言 / Language」下拉框手动切换，选择会保存到本地（localStorage）。阿拉伯语会自动切换为从右到左（RTL）布局。语言字典与切换逻辑在 `viewer-i18n.js`，修改文案后需重新打包。
+
+页面使用的是已打包的 `viewer.bundle.js`；修改 `viewer-entry.js` 或 `viewer-i18n.js` 后需重新运行 `npm run build:viewer`。

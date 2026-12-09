@@ -1,6 +1,10 @@
 # JavaScript Viewer（浏览器查看 / 转码页面）
 
-双击 `viewer.html` 即可在浏览器中打开 VADG 查看 / 转码页面，无需本地服务器、无需安装依赖。`viewer.bundle.js` 已把编解码库与页面逻辑打包为单个 IIFE，页面通过相对路径引用它；两个文件放在同一目录即可使用。
+双击 `viewer.html` 即可在浏览器中打开 VADG 查看 / 转码页面，无需本地服务器、无需安装依赖。`viewer.bundle.js` 已把编解码库、页面逻辑与多语言字典打包为单个 IIFE，页面通过相对路径引用它；`viewer.html` 与 `viewer.bundle.js` 放在同一目录即可使用（`viewer-i18n.js` 为源码，供重新打包用，页面运行不依赖它）。
+
+## 多语言
+
+页面支持联合国 6 种工作语言：中文、English、Français、Русский、Español、العربية。首次打开按浏览器 / 系统语言自动选择，也可用页面顶部的「语言 / Language」下拉框手动切换，选择保存到 localStorage。阿拉伯语自动切换为从右到左（RTL）布局。
 
 ## 功能
 
@@ -19,4 +23,4 @@
 npm --prefix JavaScript/usage-demo run build:viewer
 ```
 
-重新生成 `viewer.bundle.js`，并同步替换本目录中的 `viewer.html` 与 `viewer.bundle.js`。
+重新生成 `viewer.bundle.js`，并同步替换本目录中的 `viewer.html` 与 `viewer.bundle.js`。多语言文案在 `viewer-i18n.js` 中修改，改动后同样需要重新打包。

@@ -9,6 +9,10 @@ import {
   buildJointPalette, buildJointPaletteLimited, SCHEMES,
   encodeVadgOneClickDetailed, scoreRgbaQuality,
 } from '../../codec-lib/encode.js';
+import { t, initI18n } from './viewer-i18n.js';
+
+// Translate the static DOM, detect the language and wire the dropdown.
+initI18n();
 
 const canvas = document.getElementById('preview');
 const info = document.getElementById('info');
@@ -96,10 +100,10 @@ function clampAlpha(value) {
 
 function updateSizeBadge(bytes) {
   if (bytes == null) {
-    sizeBadge.textContent = 'VADG：—';
+    sizeBadge.textContent = t('vadg-size', { s: '—' });
     sizeBadge.className = 'size-badge empty';
   } else {
-    sizeBadge.textContent = `VADG：${formatBytes(bytes.length)}`;
+    sizeBadge.textContent = t('vadg-size', { s: formatBytes(bytes.length) });
     sizeBadge.className = 'size-badge';
   }
 }
@@ -110,14 +114,16 @@ function setQualityScore(score, target = null) {
   state.quality = Number.isFinite(score) ? score : null;
   state.qualityTarget = Number.isFinite(target) ? target : null;
   if (state.quality === null) {
-    qualityScoreElement.textContent = '画质打分：—';
+    qualityScoreElement.textContent = t('quality.score');
     qualityScoreElement.className = 'quality-score empty';
     return;
   }
   const percent = (state.quality * 100).toFixed(1);
   const goal = state.qualityTarget === null
-    ? '' : `（目标 ${(state.qualityTarget * 100).toFixed(1)}%）`;
-  qualityScoreElement.textContent = `画质打分：${state.quality.toFixed(4)} / ${percent}%${goal}`;
+    ? '' : t('quality.goal', { p: (state.qualityTarget * 100).toFixed(1) });
+  qualityScoreElement.textContent = t('quality.value', {
+    score: state.quality.toFixed(4), percent, goal,
+  });
   qualityScoreElement.className = state.qualityTarget !== null &&
     state.quality < state.qualityTarget - 1e-9
     ? 'quality-score low' : 'quality-score';
@@ -148,7 +154,7 @@ function drawPixels(image) {
   context.putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
 }
 
-const schemeName = (id) => ({ 0: 'S0 无压缩', 8: 'S8 位平面', 255: 'CUSTOM' })[id] || `0x${id.toString(16)}`;
+const schemeName = (id) => ({ 0: t('scheme.s0-short'), 8: t('scheme.s8-short'), 255: 'CUSTOM' })[id] || `0x${id.toString(16)}`;
 const colorFormatName = (id) => ({ 0: 'RGB8', 1: 'RGBA8', 2: 'BGR8', 3: 'BGRA8', 4: 'GRAY8', 5: 'GRAY16', 6: 'RGB16', 7: 'RGBA16' })[id] || `0x${id.toString(16)}`;
 const alphaFormatName = (id) => ({ 0: 'U16', 1: 'U8', 2: 'F16', 3: 'F32' })[id] || `0x${id.toString(16)}`;
 
@@ -309,23 +315,26 @@ function syncControlsFromImage(image) {
 
 function describeVadg(image, label, bytes) {
   const lines = [
-    `文件：${label}`,
-    `尺寸：${image.width} × ${image.height}`,
-    `模型：${image.colorModel === 0 ? 'INDEXED' : '非索引色'}`,
-    `调色盘：${image.jointPalette ? '联合 RGBA（bit5）' : '双层独立'}`,
-    `位深：颜色 ${image.colorDepth} bit / alpha ${image.alphaDepth} bit`,
-    `方案：${schemeName(image.colorScheme)} / ${schemeName(image.alphaScheme)}`,
-    `格式：${colorFormatName(image.colorFormat)} / ${alphaFormatName(image.alphaFormat)}`,
-    `大小：${formatBytes(bytes.length)}`,
+    t('info.file', { label }),
+    t('info.size', { w: image.width, h: image.height }),
+    t('info.model', { model: image.colorModel === 0 ? 'INDEXED' : t('info.model-direct') }),
+    t('info.palette', { p: image.jointPalette ? t('info.palette-joint') : t('info.palette-dual') }),
+    t('info.depth', { c: image.colorDepth, a: image.alphaDepth }),
+    t('info.scheme', { c: schemeName(image.colorScheme), a: schemeName(image.alphaScheme) }),
+    t('info.format', { c: colorFormatName(image.colorFormat), a: alphaFormatName(image.alphaFormat) }),
+    t('info.bytes', { size: formatBytes(bytes.length) }),
   ];
   if (image.colorLossy || image.alphaLossy) {
-    lines.push(`有损：颜色 ${image.colorLossy ? '是' : '否'} / alpha ${image.alphaLossy ? '是' : '否'}`);
+    lines.push(t('info.lossy', {
+      c: image.colorLossy ? t('yes') : t('no'),
+      a: image.alphaLossy ? t('yes') : t('no'),
+    }));
   }
   if (state.sourceBytes && state.sourceBytes.length !== bytes.length) {
     const ratio = (bytes.length / state.sourceBytes.length * 100).toFixed(1);
-    lines.push(`相对源文件：${ratio}%（源 ${formatBytes(state.sourceBytes.length)}）`);
+    lines.push(t('info.ratio', { pct: ratio, size: formatBytes(state.sourceBytes.length) }));
   }
-  if (image.warnings.length) lines.push(`警告：${image.warnings.join('；')}`);
+  if (image.warnings.length) lines.push(t('info.warn', { msg: image.warnings.join('；') }));
   info.textContent = lines.join('\n');
 }
 
@@ -351,7 +360,7 @@ function showVadg(bytes, label) {
   describeVadg(image, label, bytes);
   // The decoded file is the source here; comparing it with itself would be
   // a meaningless 1.0, so wait until a VADG is generated from real source pixels.
-  clearQualityScore('加载的 .vadg 没有原始像素可比');
+  clearQualityScore(t('status.quality-hint-load'));
   updateSizeBadge(bytes);
   sourceInfo.textContent = `${label} · ${formatBytes(bytes.length)}`;
   encodeButton.disabled = false;
@@ -363,7 +372,7 @@ function showVadg(bytes, label) {
 
 async function openSource(file) {
   if (!file) return;
-  setStatus(`正在读取 ${file.name} …`);
+  setStatus(t('status.reading', { name: file.name }));
   try {
     const rawBytes = new Uint8Array(await file.arrayBuffer());
     const isVadg = /\.vadg$/i.test(file.name) || file.type === 'image/x-vadg';
@@ -371,7 +380,7 @@ async function openSource(file) {
       state.sourceBytes = rawBytes;
       state.sourceLabel = file.name;
       showVadg(rawBytes, file.name);
-      setStatus('已加载 VADG；可重新编码或导出 PNG');
+      setStatus(t('status.loaded-vadg'));
       return;
     }
     const result = await imageToVadg(file, { returnImage: true, maxSize: 2048 });
@@ -383,22 +392,22 @@ async function openSource(file) {
     resetCustomPalettes();
     drawPixels(result.image);
     updateSizeBadge(null);
-    clearQualityScore('生成 VADG 预览后显示画质打分');
+    clearQualityScore(t('status.quality-hint-gen'));
     sourceInfo.textContent = `${file.name} · ${result.image.width}×${result.image.height} · ${formatBytes(state.sourceBytes.length)}`;
-    const limited = result.image.width > 2048 || result.image.height > 2048 ? '（已按比例缩小到 2048 px 以内）' : '';
+    const limited = result.image.width > 2048 || result.image.height > 2048 ? t('status.size-limit') : '';
     info.textContent = [
-      `尺寸：${result.image.width} × ${result.image.height}${limited}`,
-      `不同颜色：${state.uniqueColors > 256 ? '超过 256' : state.uniqueColors}`,
-      '调整右侧参数会即时生成预览；也可点击「转码为 VADG」。',
+      t('info.size', { w: result.image.width, h: result.image.height }) + limited,
+      t('info.colors', { n: state.uniqueColors > 256 ? t('info.colors-over') : state.uniqueColors }),
+      t('info.tip'),
     ].join('\n');
     encodeButton.disabled = false;
     autoButton.disabled = false;
     saveButton.disabled = true;
     pngButton.disabled = true;
     updateControlState();
-    setStatus('图片已载入，可调整参数即时预览');
+    setStatus(t('status.img-loaded'));
   } catch (error) {
-    setStatus(`读取失败：${error.message}`, true);
+    setStatus(t('status.read-fail', { msg: error.message }), true);
   }
 }
 
@@ -629,7 +638,7 @@ function openPaletteEditor(canvasEl, kind, event) {
   if (editKind === 'joint') {
     if (!state.jointEntries || index >= state.jointEntries.length) return;
     snapshot = state.jointEntries[index].slice();
-    dialogTitle.textContent = `编辑联合 RGBA 第 ${index + 1} 项（bit5）`;
+    dialogTitle.textContent = t('dlg.joint', { n: index + 1 });
     dialogRgb.value = colorKeyToHex((snapshot[0] << 16) | (snapshot[1] << 8) | snapshot[2]);
     dialogAlpha.value = String(snapshot[3]);
     dialogAlphaNumber.value = String(snapshot[3]);
@@ -637,13 +646,13 @@ function openPaletteEditor(canvasEl, kind, event) {
   } else if (editKind === 'color') {
     if (!state.colorPalette || index >= state.colorPalette.length) return;
     snapshot = state.colorPalette[index];
-    dialogTitle.textContent = `编辑 RGB 第 ${index + 1} 项`;
+    dialogTitle.textContent = t('dlg.color', { n: index + 1 });
     dialogRgb.value = colorKeyToHex(snapshot);
     dialogAlphaRow.hidden = true;
   } else {
     if (!state.alphaPalette || index >= state.alphaPalette.length) return;
     snapshot = state.alphaPalette[index];
-    dialogTitle.textContent = `编辑 Alpha 灰度第 ${index + 1} 项`;
+    dialogTitle.textContent = t('dlg.alpha', { n: index + 1 });
     dialogRgb.value = alphaValueToHex(snapshot);
     dialogAlphaRow.hidden = true;
   }
@@ -655,8 +664,8 @@ function openPaletteEditor(canvasEl, kind, event) {
   paletteDialog.hidden = false;
   try { dialogRgb.focus({ preventScroll: true }); } catch { dialogRgb.focus(); }
   setStatus(editKind === 'joint'
-    ? `正在编辑联合 RGBA 第 ${index + 1} 项：可分别设定 RGB 与该项 Alpha…`
-    : `正在编辑调色盘第 ${index + 1} 项…`);
+    ? t('dlg.editing-joint', { n: index + 1 })
+    : t('dlg.editing', { n: index + 1 }));
 }
 
 function closePaletteDialog(restore) {
@@ -673,7 +682,7 @@ function closePaletteDialog(restore) {
       dialogRgb.value = alphaValueToHex(snapshot);
     }
     applyPaletteEdit();
-    setStatus('已取消修改，调色盘已恢复');
+    setStatus(t('status.palette-cancel'));
   }
   pendingPaletteEdit = null;
   paletteDialog.hidden = true;
@@ -687,15 +696,15 @@ function applyPaletteEdit() {
     const { r, g, b, a } = dialogRGBA();
     const entry = state.jointEntries[index];
     entry[0] = r; entry[1] = g; entry[2] = b; entry[3] = a;
-    setStatus(`已修改联合 RGBA 第 ${index + 1} 项（Alpha=${a}），正在重新编码…`);
+    setStatus(t('status.palette-joint', { n: index + 1, a }));
   } else if (kind === 'color') {
     if (!state.colorPalette || index >= state.colorPalette.length) return;
     state.colorPalette[index] = parseHexColor(dialogRgb.value);
-    setStatus(`已修改调色盘第 ${index + 1} 项，正在重新编码…`);
+    setStatus(t('status.palette-color', { n: index + 1 }));
   } else {
     if (!state.alphaPalette || index >= state.alphaPalette.length) return;
     state.alphaPalette[index] = hexToAlphaValue(dialogRgb.value);
-    setStatus(`已修改 Alpha 调色盘第 ${index + 1} 项，正在重新编码…`);
+    setStatus(t('status.palette-alpha', { n: index + 1 }));
   }
   scheduleLivePreview();
 }
@@ -710,7 +719,7 @@ for (const control of [dialogRgb, dialogAlpha, dialogAlphaNumber]) {
 }
 dialogOk.addEventListener('click', () => {
   closePaletteDialog(false);
-  setStatus('取色框修改已应用');
+  setStatus(t('status.palette-ok'));
 });
 dialogCancel.addEventListener('click', () => closePaletteDialog(true));
 paletteDialog.addEventListener('click', (event) => {
@@ -749,18 +758,18 @@ function updateControlState() {
   alphaPaletteMethodSelect.disabled = alphaGroup.disabled || !indexed;
 
   const depthLabel = document.getElementById('color-depth-label');
-  if (depthLabel) depthLabel.textContent = indexed ? '颜色位深（索引）' : '颜色位深（每通道）';
+  if (depthLabel) depthLabel.textContent = indexed ? t('color-depth.indexed') : t('color-depth.direct');
   for (const option of depthSelect.options) {
     const d = parseInt(option.value, 10);
     option.textContent = indexed
-      ? `${d} bit（${1 << d} 色）`
-      : `${d} bit（${1 << d} 级/通道）`;
+      ? t('bit.color', { d, n: 1 << d })
+      : t('bit.per-channel', { d, n: 1 << d });
   }
   for (const option of alphaDepthSelect.options) {
     const d = parseInt(option.value, 10);
     option.textContent = indexed
-      ? `${d} bit（${1 << d} 级）`
-      : `${d} bit（${1 << d} 级/像素）`;
+      ? t('bit.alpha', { d, n: 1 << d })
+      : t('bit.per-pixel', { d, n: 1 << d });
   }
 
   jointCheckbox.disabled = !hasAlpha || !indexed;
@@ -824,9 +833,9 @@ function encodeAndPreview(announce) {
     refreshQualityFromPreview(image);
     saveButton.disabled = false;
     pngButton.disabled = false;
-    if (announce) setStatus(`转码完成：${formatBytes(bytes.length)}，画质 ${state.quality.toFixed(4)}`);
+    if (announce) setStatus(t('status.encoding', { size: formatBytes(bytes.length), q: state.quality.toFixed(4) }));
   } catch (error) {
-    setStatus(`转码失败：${error.message}`, true);
+    setStatus(t('status.encode-fail', { msg: error.message }), true);
   }
 }
 
@@ -835,7 +844,7 @@ function encodeAndPreview(announce) {
 async function autoEncodeAndPreview() {
   if (!state.rgba) return;
   clearTimeout(liveTimer);
-  setStatus('正在自动转 VADG（画质优先）…');
+  setStatus(t('status.auto-running'));
   // Let the status paint before the synchronous palette search starts.
   await new Promise((resolve) => setTimeout(resolve, 0));
   try {
@@ -858,18 +867,35 @@ async function autoEncodeAndPreview() {
     const schemeLabel = (id) => ({ 0: 'S0', 8: 'S8' })[id] || `0x${id.toString(16)}`;
     info.textContent += [
       '',
-      '[自动转 VADG · 画质优先]',
-      `调色盘：${analysis.paletteType}${analysis.joint ? ' 联合 RGBA（bit5）' : ' RGB 双层'}`,
-      `搜索：N=${analysis.maxColors}（主色下限 ${analysis.dominantColorFloor}），预留半透明 ${analysis.semiColorCount} 槽` +
-        (analysis.actualSemiEntries === undefined ? '' : `（实际 ${analysis.actualSemiEntries} 项）`),
-      `画质目标：${(analysis.targetQuality * 100).toFixed(1)}%（选盘时预估 ${analysis.quality.toFixed(4)}）`,
-      `方案：${schemeLabel(analysis.scheme)}（比较 ${analysis.candidates.length} 个候选${analysis.budgetExceeded ? '，搜索预算已截断' : ''}）`,
-      `结果：${formatBytes(bytes.length)}；已生成预览，未下载`,
+      t('info.auto-title'),
+      t('info.auto-palette', {
+        type: analysis.paletteType,
+        joint: analysis.joint ? t('info.auto-joint') : t('info.auto-dual'),
+      }),
+      t('info.auto-search', {
+        n: analysis.maxColors,
+        floor: analysis.dominantColorFloor,
+        semi: analysis.semiColorCount,
+        actual: analysis.actualSemiEntries === undefined ? '' : t('info.auto-search-actual', { n: analysis.actualSemiEntries }),
+      }),
+      t('info.auto-quality', {
+        pct: (analysis.targetQuality * 100).toFixed(1),
+        q: analysis.quality.toFixed(4),
+      }),
+      t('info.auto-scheme', {
+        scheme: schemeLabel(analysis.scheme),
+        n: analysis.candidates.length,
+        trunc: analysis.budgetExceeded ? t('info.auto-trunc') : '',
+      }),
+      t('info.auto-result', { size: formatBytes(bytes.length) }),
     ].join('\n');
-    setStatus(`自动转码完成：实测画质 ${state.quality.toFixed(4)} / 目标 ${analysis.targetQuality.toFixed(2)}，` +
-      `${formatBytes(bytes.length)}（仅预览，未下载）`);
+    setStatus(t('status.auto-done', {
+      q: state.quality.toFixed(4),
+      target: analysis.targetQuality.toFixed(2),
+      size: formatBytes(bytes.length),
+    }));
   } catch (error) {
-    setStatus(`自动转码失败：${error.message}`, true);
+    setStatus(t('status.auto-fail', { msg: error.message }), true);
   }
 }
 
@@ -888,10 +914,10 @@ document.getElementById('sample').addEventListener('click', async () => {
     const bytes = base64ToBytes(text);
     state.sourceBytes = bytes;
     state.sourceLabel = 'builtin_sample.vadg';
-    showVadg(bytes, 'builtin_sample.vadg（内置样例）');
-    setStatus('内置样例已加载');
+    showVadg(bytes, t('sample.builtin'));
+    setStatus(t('status.sample-loaded'));
   } catch (error) {
-    setStatus(`加载失败：${error.message}`, true);
+    setStatus(t('status.load-fail', { msg: error.message }), true);
   }
 });
 
@@ -903,7 +929,7 @@ saveButton.addEventListener('click', () => {
   if (!state.vadgBytes) return;
   const name = state.sourceLabel.replace(/\.[^.]+$/, '') + '.vadg';
   downloadVadg(state.vadgBytes, name);
-  setStatus(`已下载 ${name}`);
+  setStatus(t('status.downloaded', { name }));
 });
 
 pngButton.addEventListener('click', async () => {
@@ -920,9 +946,9 @@ pngButton.addEventListener('click', async () => {
     link.download = 'vadg-preview.png';
     link.click();
     URL.revokeObjectURL(url);
-    setStatus('已导出 PNG');
+    setStatus(t('status.png-exported'));
   } catch (error) {
-    setStatus(`PNG 导出失败：${error.message}`, true);
+    setStatus(t('status.png-fail', { msg: error.message }), true);
   }
 });
 
@@ -954,9 +980,11 @@ for (const select of [alphaDepthSelect, alphaPaletteMethodSelect]) {
       let d = 0;
       while ((1 << d) < n && d < 16) ++d;
       const label = select === alphaDepthSelect
-        ? `${select.value} bit（上限 ${1 << Number(select.value)} 级）`
+        ? t('status.alpha-cap', { v: select.value, n: 1 << Number(select.value) })
         : select.options[select.selectedIndex].textContent;
-      setStatus(`已按 Alpha ${label} 重新量化：联合盘 ${levels} 个透明度级 / ${n} 项（文件头索引位深 ${n <= 1 ? 0 : d} bit）`);
+      setStatus(t('status.alpha-requant', {
+        label, levels, n, d: n <= 1 ? 0 : d,
+      }));
     }
   });
 }
@@ -974,7 +1002,7 @@ depthSelect.addEventListener('change', () => {
     let d = 0;
     while ((1 << d) < n && d < 16) ++d;
     const fileDepth = n <= 1 ? 0 : d;
-    setStatus(`已按 ${depthSelect.value} bit 从原始像素重新量化联合调色盘：${n} 项（文件头索引位深 ${fileDepth} bit）`);
+    setStatus(t('status.depth-requant', { d: depthSelect.value, n, fd: fileDepth }));
   }
 });
 // Default reserved semi slots = max(0, floor(log2(N / 8))): 0 below N=16,
@@ -1015,8 +1043,11 @@ for (const control of [jointMaxColorsInput, jointSemiCountInput]) {
       while ((1 << d) < n && d < 16) ++d;
       const levels = new Set(state.jointEntries.map((entry) => entry[3])).size;
       const label = control === jointMaxColorsInput
-        ? `上限 ${control.value} 项` : `预留 ${control.value} 个半透明项`;
-      setStatus(`已按联合盘 ${label} 重新选色：${n} 项 / ${levels} 个 Alpha 级（文件头索引位深 ${n <= 1 ? 0 : d} bit）`);
+        ? t('status.joint-cap', { v: control.value })
+        : t('status.joint-reserve', { v: control.value });
+      setStatus(t('status.joint-recolor', {
+        label, n, levels, d: n <= 1 ? 0 : d,
+      }));
     }
   });
 }
@@ -1026,8 +1057,8 @@ for (const control of [hasAlphaCheckbox, jointCheckbox]) {
     resetCustomPalettes();
     scheduleLivePreview();
     setStatus(hasAlphaCheckbox.checked && jointCheckbox.checked
-      ? '已切换到联合 RGBA 调色盘：RGB / Alpha 组禁用，联合盘组启用'
-      : '已切换到独立调色盘：RGB / Alpha 组恢复，联合盘组禁用');
+      ? t('status.switch-joint')
+      : t('status.switch-dual'));
   });
 }
 // Keep the RGB and joint scheme dropdowns consistent: whichever group is
@@ -1047,7 +1078,7 @@ jointPaletteMethodSelect.addEventListener('change', () => {
   const { hasAlpha, joint } = currentFlags();
   if (hasAlpha && joint) {
     const label = jointPaletteMethodSelect.options[jointPaletteMethodSelect.selectedIndex].textContent;
-    setStatus(`已按联合盘「${label}」重新选色`);
+    setStatus(t('status.joint-method', { label }));
   }
 });
 alphaSchemeSelect.addEventListener('change', scheduleLivePreview);
@@ -1056,4 +1087,35 @@ alphaPaletteCanvas.addEventListener('click', (event) => openPaletteEditor(alphaP
 jointPaletteCanvas.addEventListener('click', (event) => openPaletteEditor(jointPaletteCanvas, 'joint', event));
 updateControlState();
 updateSizeBadge(null);
-setStatus('打开 .vadg 查看，或打开 PNG / JPEG / WebP 等图片转码为 .vadg');
+setStatus(t('status.init'));
+
+// Re-render JS-built text when the language changes. Static nodes are handled
+// by the i18n module itself; here we refresh everything generated from state.
+window.addEventListener('vadg:languagechange', () => {
+  updateSizeBadge(state.vadgBytes);
+  if (state.quality !== null) {
+    setQualityScore(state.quality, state.qualityTarget);
+  } else {
+    qualityScoreElement.textContent = t('quality.score');
+  }
+  // Refresh depth option labels (they are rewritten by updateControlState).
+  const indexed = Number(modelSelect.value) === 0;
+  for (const option of depthSelect.options) {
+    const d = parseInt(option.value, 10);
+    option.textContent = indexed ? t('bit.color', { d, n: 1 << d }) : t('bit.per-channel', { d, n: 1 << d });
+  }
+  for (const option of alphaDepthSelect.options) {
+    const d = parseInt(option.value, 10);
+    option.textContent = indexed ? t('bit.alpha', { d, n: 1 << d }) : t('bit.per-pixel', { d, n: 1 << d });
+  }
+  const depthLabel = document.getElementById('color-depth-label');
+  if (depthLabel) depthLabel.textContent = indexed ? t('color-depth.indexed') : t('color-depth.direct');
+  // Rebuild the file-info panel from the current VADG if one is loaded.
+  if (state.vadgBytes) {
+    try {
+      const image = decodeVadg(state.vadgBytes);
+      describeVadg(image, `${state.sourceLabel.replace(/\.[^.]+$/, '')}.vadg`, state.vadgBytes);
+    } catch { /* keep the existing info text if decode fails */ }
+  }
+  setStatus(t('status.init'));
+});

@@ -2987,7 +2987,981 @@
     setTimeout(() => URL.revokeObjectURL(url), 1e3);
   }
 
+  // viewer/viewer-i18n.js
+  var LANGUAGES = [
+    { code: "zh-CN", label: "\u4E2D\u6587", native: "\u4E2D\u6587" },
+    { code: "en", label: "English", native: "English" },
+    { code: "fr", label: "Fran\xE7ais", native: "Fran\xE7ais" },
+    { code: "ru", label: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", native: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439" },
+    { code: "es", label: "Espa\xF1ol", native: "Espa\xF1ol" },
+    { code: "ar", label: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", native: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629" }
+  ];
+  var DICT = {
+    "zh-CN": {
+      "title": "VADG \u67E5\u770B\u5668 / \u8F6C\u7801\u5668",
+      "subtitle": "\u7EAF JavaScript\uFF0C\u65E0\u9700\u670D\u52A1\u5668\uFF1A\u6253\u5F00 .vadg \u67E5\u770B\uFF0C\u6216\u628A PNG / JPEG / WebP \u7B49\u56FE\u7247\u8F6C\u6210 .vadg \u4E0B\u8F7D\u3002",
+      "lang.label": "\u8BED\u8A00 / Language",
+      "file.button": "\u9009\u62E9\u6587\u4EF6\uFF08.vadg \u6216\u56FE\u7247\uFF09",
+      "sample": "\u52A0\u8F7D\u5185\u7F6E\u6837\u4F8B",
+      "encode": "\u8F6C\u7801\u4E3A VADG",
+      "encode-auto": "\u81EA\u52A8\u8F6C VADG\uFF08\u753B\u8D28\u4F18\u5148\uFF09",
+      "encode-auto.title": "\u65E0\u9700\u6307\u5B9A\u53C2\u6570\uFF1A\u6309\u753B\u8D28\u76EE\u6807\u81EA\u52A8\u9009\u62E9\u8054\u5408\u8C03\u8272\u76D8\uFF0C\u53EA\u751F\u6210\u9884\u89C8\uFF0C\u4E0D\u4F1A\u4E0B\u8F7D",
+      "save-vadg": "\u4E0B\u8F7D .vadg",
+      "download": "\u5BFC\u51FA PNG",
+      "vadg-size": "VADG\uFF1A{s}",
+      "dropzone": "\u4E5F\u53EF\u4EE5\u628A .vadg \u6216\u4EFB\u610F\u5E38\u89C1\u56FE\u7247\u62D6\u5230\u8FD9\u91CC",
+      "info.legend": "\u56FE\u50CF\u9884\u89C8\u4E0E\u6587\u4EF6\u4FE1\u606F",
+      "source.empty": "\u5C1A\u672A\u52A0\u8F7D\u6587\u4EF6\u3002",
+      "quality.title": "\u6309 CIE Lab \u8272\u5DEE\u8BA1\u7B97\u7684\u611F\u77E5\u4FDD\u771F\u5EA6\uFF1A\u660E\u663E\u8FD8\u539F\u9519\u8BEF\u7684\u8272\u5757\u4F1A\u5927\u5E45\u62C9\u4F4E\u5206\u6570",
+      "quality.score": "\u753B\u8D28\u6253\u5206\uFF1A\u2014",
+      "quality.value": "\u753B\u8D28\u6253\u5206\uFF1A{score} / {percent}%{goal}",
+      "quality.goal": "\uFF08\u76EE\u6807 {p}%\uFF09",
+      "info.empty": "\u5C1A\u672A\u52A0\u8F7D\u56FE\u7247\u3002",
+      "enc.params": "\u7F16\u7801\u53C2\u6570",
+      "color-model": "\u989C\u8272\u6A21\u578B",
+      "model.indexed": "INDEXED \u8C03\u8272\u76D8\uFF08\u5F53\u524D\u4EC5\u652F\u6301\uFF09",
+      "model.direct": "\u975E\u7D22\u5F15\u8272\u6A21\u5F0F\uFF08\u672A\u5B9E\u73B0\u8F6C\u7801\uFF0C\u6682\u4E0D\u53EF\u7528\uFF09",
+      "model.hint": "\u8F6C\u7801\u56FA\u5B9A\u4F7F\u7528 INDEXED \u8C03\u8272\u76D8\uFF1B\u975E\u7D22\u5F15\u8272\u538B\u7F29\u5C1A\u672A\u5B9E\u73B0\uFF0C\u56E0\u6B64\u8BE5\u4E0B\u62C9\u6846\u5F53\u524D\u7981\u7528\u3002\u4F4D\u6DF1\u8868\u793A\u8C03\u8272\u76D8\u7D22\u5F15\u4F4D\u6DF1\u3002",
+      "has-alpha": "\u5305\u542B Alpha\uFF08flags bit1\uFF09",
+      "joint-palette": "\u8054\u5408\u8C03\u8272\u76D8 RGBA\uFF08flags bit5\uFF0C\u4EC5 INDEXED\uFF09",
+      "joint.flaghint": "\u8054\u5408\u6A21\u5F0F\u628A (RGB, Alpha) \u5408\u5E76\u4E3A\u4E00\u5F20 RGBA \u8C03\u8272\u76D8\uFF1B\u52FE\u9009\u540E RGB / Alpha \u4E24\u7EC4\u7981\u7528\uFF0C\u542F\u7528\u4E0B\u65B9\u8054\u5408\u76D8\u7EC4\u3002",
+      "rgb.legend": "RGB \u5C42\u8BBE\u7F6E\uFF08\u4F4D\u6DF1 \xB7 \u538B\u7F29\u65B9\u6848 \xB7 \u8C03\u8272\u76D8\uFF09",
+      "color-depth": "\u989C\u8272\u4F4D\u6DF1",
+      "color-depth.indexed": "\u989C\u8272\u4F4D\u6DF1\uFF08\u7D22\u5F15\uFF09",
+      "color-depth.direct": "\u989C\u8272\u4F4D\u6DF1\uFF08\u6BCF\u901A\u9053\uFF09",
+      "alpha-depth-label": "Alpha \u4F4D\u6DF1",
+      "scheme": "\u538B\u7F29\u65B9\u6848",
+      "scheme.auto": "\u81EA\u52A8\uFF08\u63A8\u8350\uFF09",
+      "scheme.auto-joint": "\u81EA\u52A8\uFF08\u63A8\u8350 S8\uFF09",
+      "scheme.s0": "S0 \u65E0\u538B\u7F29",
+      "scheme.s8": "S8 \u4F4D\u5E73\u9762\u4E0A\u4E0B\u6587",
+      "scheme.s8-rec": "S8 \u4F4D\u5E73\u9762\u4E0A\u4E0B\u6587\uFF08\u63A8\u8350\uFF09",
+      "palette.method": "\u8C03\u8272\u76D8\u9009\u53D6",
+      "method.adaptive": "Adaptive\uFF08\u81EA\u9002\u5E94 \xB7 \u4E2D\u4F4D\u5207\u5206\uFF09",
+      "method.adaptive-gray": "Adaptive\uFF08\u81EA\u9002\u5E94 \xB7 \u7070\u5EA6\u9636\u68AF\uFF09",
+      "method.selective": "Selective\uFF08\u9891\u7387\u4F18\u5148\uFF09",
+      "method.perceptual": "Perceptual\uFF08\u611F\u77E5\u52A0\u6743\uFF09",
+      "method.dither": "Dither\uFF08\u81EA\u9002\u5E94 + \u6296\u52A8\uFF09",
+      "method.current": "\u5F53\u524D\u7B97\u6CD5\uFF08\u4E09\u7C7B\u5206\u6D41 \xB7 \u7CBE\u7EC6\u9009\u8272\uFF09",
+      "palette.preview": "\u8C03\u8272\u76D8\u9884\u89C8",
+      "palette.colors-suffix": "\u8272\uFF08\u76F8\u8FD1\u8272\u76F8\u90BB\uFF09",
+      "palette.levels-suffix": "\u7EA7\uFF08\u9ED1 \u2192 \u767D\u7070\u5EA6\uFF09",
+      "palette.joint-pre": "\xB7 \u5B9E\u9645",
+      "palette.joint-suffix": "\u9879\uFF08N \u4E3A\u4E0A\u9650\uFF0C\u68CB\u76D8\u683C = \u900F\u660E\uFF09",
+      "palette.colors": "{n} \u8272\uFF08\u76F8\u8FD1\u8272\u76F8\u90BB\uFF09",
+      "palette.levels": "{n} \u7EA7\uFF08\u9ED1 \u2192 \u767D\u7070\u5EA6\uFF09",
+      "palette.joint-title": "RGBA \u8C03\u8272\u76D8\u9884\u89C8",
+      "palette.joint-note": " \xB7 \u5B9E\u9645 {n} \u9879\uFF08N \u4E3A\u4E0A\u9650\uFF0C\u68CB\u76D8\u683C = \u900F\u660E\uFF09",
+      "semi.legend": " \xB7 \u7EA2\u6846 = \u534A\u900F\u660E\u9879\uFF088 &lt; Alpha &lt; 255\uFF09",
+      "rgb.hint": "INDEXED \u4E0B\u6309\u6240\u9009\u65B9\u5F0F\u63D0\u53D6 RGB \u8C03\u8272\u76D8\uFF08\u9ED8\u8BA4 Adaptive\uFF0C\u4E2D\u4F4D\u5207\u5206\uFF09\uFF0C\u5E76\u6309\u7A7A\u95F4\u90BB\u8FD1\u987A\u5E8F\u6392\u5217\u4EE5\u63D0\u5347\u538B\u7F29\u7387\uFF1B\u70B9\u51FB\u683C\u5B50\u5F39\u51FA\u53D6\u8272\u6846\uFF0C\u4FEE\u6539\u540E\u81EA\u52A8\u91CD\u65B0\u7F16\u7801\u5E76\u5237\u65B0\u9884\u89C8\u3002\u538B\u7F29\u65B9\u6848\u53EF\u9009 S0 \u6216 S8\uFF0CS8 \u7528\u4F4D\u5E73\u9762\u4E0A\u4E0B\u6587\u538B\u7F29\u7D22\u5F15\u77E9\u9635\u3002\u6539\u53D8\u989C\u8272\u4F4D\u6DF1\u4F1A\u4EE5\u539F\u59CB\u50CF\u7D20\u91CD\u65B0\u91CF\u5316\u8C03\u8272\u76D8\uFF1BUI \u56FE\u6807\u8FD9\u7C7B\u989C\u8272\u672C\u5C31\u5F88\u5C11\u7684\u56FE\u7247\uFF0C\u9879\u6570\u53EF\u80FD\u4E0D\u53D8\u3002\u52FE\u9009\u8054\u5408\u8C03\u8272\u76D8\u540E\u672C\u7EC4\u6574\u4F53\u7981\u7528\uFF0CRGBA \u8868\u9879\u6539\u5728\u4E0B\u65B9\u300C\u8054\u5408 RGBA \u8C03\u8272\u76D8\u300D\u7EC4\u4E2D\u8BBE\u7F6E\u3002\u975E\u7D22\u5F15\u8272\u6A21\u5F0F\u4E0B\u4F4D\u6DF1\u8868\u793A\u6BCF\u901A\u9053\u6837\u672C\u4F4D\u6570\uFF081\u201316\uFF09\uFF0C\u65E0\u9700\u8C03\u8272\u76D8\u3002",
+      "alpha.legend": "Alpha \u5C42\u8BBE\u7F6E\uFF08\u4F4D\u6DF1 \xB7 \u538B\u7F29\u65B9\u6848 \xB7 \u8C03\u8272\u76D8\uFF09",
+      "alpha.hint": "\u53D6\u6D88\u4E0A\u65B9\u300C\u5305\u542B Alpha\u300D\u4F1A\u5B8C\u6574\u79FB\u9664 Alpha \u5C42\uFF08\u65E0\u8C03\u8272\u76D8\u3001\u4E0D\u751F\u6210\u538B\u7F29\u5757\uFF09\uFF0C\u4F53\u79EF\u76F8\u5E94\u51CF\u5C0F\u3002\u52FE\u9009\u8054\u5408\u8C03\u8272\u76D8\u65F6\u672C\u7EC4\u6574\u4F53\u7981\u7528\uFF1AAlpha \u4E0D\u5355\u72EC\u6210\u5C42\uFF0C\u900F\u660E\u5EA6\u6539\u4E3A\u9010\u9879\u5B58\u5728\u4E0B\u65B9\u8054\u5408 RGBA \u8868\u9879\u7684 A \u901A\u9053\u4E2D\uFF0C\u534A\u900F\u660E\u8272\u4FDD\u7559\u6570\u7531\u8054\u5408\u76D8\u7EC4\u5355\u72EC\u6307\u5B9A\u3002\u72EC\u7ACB\u6A21\u5F0F\u4E0B\u4F4D\u6DF1\u7ED9\u51FA\u53EF\u9009\u7EA7\u522B\u4E0A\u9650 <code>2^d</code>\uFF0C\u8C03\u8272\u76D8\u9009\u53D6\u51B3\u5B9A\u6311\u54EA\u4E9B\u7EA7\u522B\uFF1B\u70B9\u51FB Alpha \u8C03\u8272\u76D8\u683C\u5B50\u53EF\u4FEE\u6539\u5BF9\u5E94\u7070\u5EA6\u7EA7\uFF0C\u4FEE\u6539\u540E\u81EA\u52A8\u91CD\u65B0\u7F16\u7801\u5E76\u5237\u65B0\u9884\u89C8\u3002",
+      "joint.legend": "\u8054\u5408 RGBA \u8C03\u8272\u76D8\uFF08bit5\uFF09",
+      "joint.max": "\u8054\u5408\u76D8\u989C\u8272\u6570\u4E0A\u9650\uFF08N\uFF09",
+      "joint.max.title": "\u6307\u5B9A RGBA \u8054\u5408\u76D8\u6700\u591A\u4FDD\u7559\u591A\u5C11\u9879\uFF1B\u5168\u900F\u660E\u5408\u5E76\u4E3A 1 \u9879\uFF0C\u5176\u4F59\u6309\u9891\u7387\u4F18\u5148\u5206\u914D\uFF0C\u4F4D\u6DF1\u7531\u5B9E\u9645\u9879\u6570\u63A8\u5BFC",
+      "joint.semi": "\u534A\u900F\u660E\u8272\u4FDD\u7559\u6570",
+      "joint.semi.title": "\u9884\u7559\u7ED9 8 &lt; Alpha &lt; 255 \u7684\u8C03\u8272\u76D8\u683C\u6570\uFF1B\u4E0D\u900F\u660E\u8272\u72EC\u5360\u5269\u4F59\u69FD\u4F4D\uFF0C\u9ED8\u8BA4 max(0, floor(log2(N/8)))\uFF1AN&lt;16 \u4E3A 0\uFF0C16\u201331 \u4E3A 1\uFF0C32\u201363 \u4E3A 2\uFF0C64\u2013127 \u4E3A 3\uFF0C256 \u8D77\u4E3A 5\u3002\u7528\u6237\u53EF\u624B\u52A8\u6307\u5B9A\uFF1B\u6CA1\u6709\u534A\u900F\u660E\u50CF\u7D20\u65F6\u7981\u7528\u5E76\u663E\u793A 0\uFF1BN \u2264 32 \u65F6\u4E3A\u4FDD\u4F4F\u8272\u5757\u8F6E\u5ED3\u4F1A\u81EA\u52A8\u7F29\u51CF\uFF1B\u9009\u8272\u540E\u56DE\u5199\u76D8\u4E2D\u5B9E\u9645\u534A\u900F\u660E\u9879\u6570",
+      "joint.method.title": "\u6807\u51C6\u65B9\u6CD5\u4E0E\u72EC\u7ACB\u8C03\u8272\u76D8\u540C\u540D\u540C\u4E49\uFF1B\u5F53\u524D\u7B97\u6CD5\u4FDD\u7559\u4E09\u7C7B\u5206\u6D41\u3001\u611F\u77E5\u5408\u5E76\u3001\u8F6E\u5ED3\u4F18\u5148\u4E0E\u771F\u5B9E Alpha \u76F4\u65B9\u56FE",
+      "joint.hint": "\u6309 Alpha \u4E09\u7C7B\u5206\u6D41\uFF1A\u5168\u900F\u660E/\u63A5\u8FD1\u5168\u900F\u660E\u5408\u5E76\u4E3A 1 \u9879\uFF0C<code>8 &lt; Alpha &lt; 255</code> \u7684\u534A\u900F\u660E\u8272\u72EC\u5360\u300C\u534A\u900F\u660E\u8272\u4FDD\u7559\u6570\u300D\u4E2A\u69FD\u4F4D\uFF0C\u4E0D\u900F\u660E\u8272\u72EC\u5360\u5176\u4F59\u69FD\u4F4D\uFF0C\u4E24\u7C7B\u4E92\u4E0D\u6324\u5360\u3002\u300C\u8C03\u8272\u76D8\u9009\u53D6\u300D\u9ED8\u8BA4\u4F7F\u7528\u5F53\u524D\u7B97\u6CD5\uFF08\u771F\u5B9E Alpha \u76F4\u65B9\u56FE + \u8F6E\u5ED3\u4F18\u5148 + \u4E09\u7EA7\u53BB\u91CD\uFF09\uFF1BAdaptive / Selective / Perceptual / Dither \u4E3A\u4E0E\u72EC\u7ACB\u8C03\u8272\u76D8\u540C\u4E49\u7684\u6807\u51C6\u65B9\u6CD5\uFF0C\u4ECD\u9075\u5B88\u4E09\u7C7B\u5206\u6D41\u3001\u76F8\u8FD1\u8272\u5408\u5E76\u4E0E Morton \u90BB\u8FD1\u6392\u5E8F\uFF0CDither \u989D\u5916\u505A Floyd\u2013Steinberg \u8BEF\u5DEE\u6269\u6563\u3002\u4FDD\u7559\u6570\u9ED8\u8BA4 <code>max(0, floor(log2(N/8)))</code>\uFF08N&lt;16 \u4E3A 0\uFF0C16\u201331 \u4E3A 1\uFF0C32\u201363 \u4E3A 2\uFF0C64\u2013127 \u4E3A 3\uFF0C256 \u8D77\u4E3A 5\uFF09\uFF0C\u6539\u52A8 N \u65F6\u4F1A\u81EA\u52A8\u66F4\u65B0\uFF08\u624B\u52A8\u6539\u8FC7\u5219\u4FDD\u6301\uFF09\uFF1B\u539F\u56FE\u6CA1\u6709\u534A\u900F\u660E\u50CF\u7D20\uFF08Alpha \u5168\u4E3A 255\uFF09\u65F6\u8BE5\u9879\u81EA\u52A8\u7F6E 0 \u5E76\u7981\u7528\uFF0C\u8054\u5408\u76D8\u9009\u8272\u5B8C\u6210\u540E\u8F93\u5165\u6846\u4F1A\u56DE\u5199\u76D8\u4E2D**\u5B9E\u9645**\u534A\u900F\u660E\u9879\u6570\uFF08\u5C0F N \u6216\u5355\u8272\u56FE\u7B49\u60C5\u51B5\u4E0B\u8BF7\u6C42\u503C\u53EF\u80FD\u8FBE\u4E0D\u5230\uFF09\u3002\u72B6\u6001\u680F\u62A5\u544A\u5B9E\u9645\u9879\u6570\u4E0E\u6309 <code>ceil(log2 \u5B9E\u9645\u9879\u6570)</code> \u63A8\u5BFC\u7684\u6587\u4EF6\u5934\u4F4D\u6DF1\u3002N \u8D8A\u5C0F\u4F53\u79EF\u8D8A\u5C0F\u3001\u8BEF\u5DEE\u8D8A\u5927\u3002\u70B9\u51FB\u683C\u5B50\u5F39\u51FA RGBA \u53D6\u8272\u6846\u53EF\u9010\u9879\u6539 RGB \u4E0E Alpha\u3002\u52FE\u9009\u6846\u53D6\u6D88\u65F6\u672C\u7EC4\u7981\u7528\uFF0CRGB / Alpha \u4E24\u7EC4\u6062\u590D\u53EF\u7528\u3002",
+      "bottom.hint": "\u6539\u53D8\u4F4D\u6DF1\u3001\u538B\u7F29\u65B9\u6848\u6216\u8C03\u8272\u76D8\u65B9\u5F0F\u4F1A\u5373\u65F6\u91CD\u65B0\u7F16\u7801\u5E76\u5237\u65B0\u9884\u89C8\uFF0C\u6587\u4EF6\u4FE1\u606F\u533A\u7684\u753B\u8D28\u6253\u5206\u540C\u6B65\u66F4\u65B0\u3002\u300C\u81EA\u52A8\u8F6C VADG\uFF08\u753B\u8D28\u4F18\u5148\uFF09\u300D\u65E0\u9700\u53C2\u6570\uFF0C\u53EA\u751F\u6210\u9884\u89C8\u3001\u4E0D\u4F1A\u4E0B\u8F7D\uFF1B\u786E\u8BA4\u540E\u518D\u70B9\u300C\u4E0B\u8F7D .vadg\u300D\u3002\u8FFD\u6C42\u4F53\u79EF\u9009 S8\uFF08\u4F4D\u5E73\u9762\u4E0A\u4E0B\u6587\uFF09\uFF0C\u9002\u7528\u4E8E INDEXED \u7684 Alpha \u5C42\u3001\u72EC\u7ACB RGB \u7D22\u5F15\u5C42\u4E0E\u8054\u5408 RGBA \u989C\u8272\u5C42\u3002\u5927\u56FE\u4F1A\u6309\u6BD4\u4F8B\u7F29\u5C0F\u5230 2048 px \u4EE5\u5185\u3002",
+      "footer": "\u9875\u9762\u4E2D\u663E\u793A VADG \u53EA\u9700 <code>VADG.render('#view', './image.vadg')</code>\uFF1B\u8F6C\u7801\u4F7F\u7528 <code>VADGEncoder.imageToVadg(file)</code>\u3002\u5B8C\u6574\u8BF4\u660E\u89C1 <code>README.md</code>\u3002",
+      "dialog.title": "\u7F16\u8F91\u8C03\u8272\u76D8\u9879",
+      "dialog.preview": "\u9884\u89C8",
+      "dialog.ok": "\u786E\u5B9A",
+      "dialog.cancel": "\u53D6\u6D88",
+      "dlg.joint": "\u7F16\u8F91\u8054\u5408 RGBA \u7B2C {n} \u9879\uFF08bit5\uFF09",
+      "dlg.color": "\u7F16\u8F91 RGB \u7B2C {n} \u9879",
+      "dlg.alpha": "\u7F16\u8F91 Alpha \u7070\u5EA6\u7B2C {n} \u9879",
+      "dlg.editing-joint": "\u6B63\u5728\u7F16\u8F91\u8054\u5408 RGBA \u7B2C {n} \u9879\uFF1A\u53EF\u5206\u522B\u8BBE\u5B9A RGB \u4E0E\u8BE5\u9879 Alpha\u2026",
+      "dlg.editing": "\u6B63\u5728\u7F16\u8F91\u8C03\u8272\u76D8\u7B2C {n} \u9879\u2026",
+      "status.reading": "\u6B63\u5728\u8BFB\u53D6 {name} \u2026",
+      "status.loaded-vadg": "\u5DF2\u52A0\u8F7D VADG\uFF1B\u53EF\u91CD\u65B0\u7F16\u7801\u6216\u5BFC\u51FA PNG",
+      "status.img-loaded": "\u56FE\u7247\u5DF2\u8F7D\u5165\uFF0C\u53EF\u8C03\u6574\u53C2\u6570\u5373\u65F6\u9884\u89C8",
+      "status.read-fail": "\u8BFB\u53D6\u5931\u8D25\uFF1A{msg}",
+      "status.quality-hint-load": "\u52A0\u8F7D\u7684 .vadg \u6CA1\u6709\u539F\u59CB\u50CF\u7D20\u53EF\u6BD4",
+      "status.quality-hint-gen": "\u751F\u6210 VADG \u9884\u89C8\u540E\u663E\u793A\u753B\u8D28\u6253\u5206",
+      "status.size-limit": "\uFF08\u5DF2\u6309\u6BD4\u4F8B\u7F29\u5C0F\u5230 2048 px \u4EE5\u5185\uFF09",
+      "info.size": "\u5C3A\u5BF8\uFF1A{w} \xD7 {h}",
+      "info.colors": "\u4E0D\u540C\u989C\u8272\uFF1A{n}",
+      "info.colors-over": "\u8D85\u8FC7 256",
+      "info.tip": "\u8C03\u6574\u53F3\u4FA7\u53C2\u6570\u4F1A\u5373\u65F6\u751F\u6210\u9884\u89C8\uFF1B\u4E5F\u53EF\u70B9\u51FB\u300C\u8F6C\u7801\u4E3A VADG\u300D\u3002",
+      "status.encoding": "\u8F6C\u7801\u5B8C\u6210\uFF1A{size}\uFF0C\u753B\u8D28 {q}",
+      "status.encode-fail": "\u8F6C\u7801\u5931\u8D25\uFF1A{msg}",
+      "status.auto-running": "\u6B63\u5728\u81EA\u52A8\u8F6C VADG\uFF08\u753B\u8D28\u4F18\u5148\uFF09\u2026",
+      "info.auto-title": "[\u81EA\u52A8\u8F6C VADG \xB7 \u753B\u8D28\u4F18\u5148]",
+      "info.auto-palette": "\u8C03\u8272\u76D8\uFF1A{type}{joint}",
+      "info.auto-joint": " \u8054\u5408 RGBA\uFF08bit5\uFF09",
+      "info.auto-dual": " RGB \u53CC\u5C42",
+      "info.auto-search": "\u641C\u7D22\uFF1AN={n}\uFF08\u4E3B\u8272\u4E0B\u9650 {floor}\uFF09\uFF0C\u9884\u7559\u534A\u900F\u660E {semi} \u69FD{actual}",
+      "info.auto-search-actual": "\uFF08\u5B9E\u9645 {n} \u9879\uFF09",
+      "info.auto-quality": "\u753B\u8D28\u76EE\u6807\uFF1A{pct}%\uFF08\u9009\u76D8\u65F6\u9884\u4F30 {q}\uFF09",
+      "info.auto-scheme": "\u65B9\u6848\uFF1A{scheme}\uFF08\u6BD4\u8F83 {n} \u4E2A\u5019\u9009{trunc}\uFF09",
+      "info.auto-trunc": "\uFF0C\u641C\u7D22\u9884\u7B97\u5DF2\u622A\u65AD",
+      "info.auto-result": "\u7ED3\u679C\uFF1A{size}\uFF1B\u5DF2\u751F\u6210\u9884\u89C8\uFF0C\u672A\u4E0B\u8F7D",
+      "status.auto-done": "\u81EA\u52A8\u8F6C\u7801\u5B8C\u6210\uFF1A\u5B9E\u6D4B\u753B\u8D28 {q} / \u76EE\u6807 {target}\uFF0C{size}\uFF08\u4EC5\u9884\u89C8\uFF0C\u672A\u4E0B\u8F7D\uFF09",
+      "status.auto-fail": "\u81EA\u52A8\u8F6C\u7801\u5931\u8D25\uFF1A{msg}",
+      "sample.builtin": "builtin_sample.vadg\uFF08\u5185\u7F6E\u6837\u4F8B\uFF09",
+      "status.sample-loaded": "\u5185\u7F6E\u6837\u4F8B\u5DF2\u52A0\u8F7D",
+      "status.load-fail": "\u52A0\u8F7D\u5931\u8D25\uFF1A{msg}",
+      "status.downloaded": "\u5DF2\u4E0B\u8F7D {name}",
+      "status.png-exported": "\u5DF2\u5BFC\u51FA PNG",
+      "status.png-fail": "PNG \u5BFC\u51FA\u5931\u8D25\uFF1A{msg}",
+      "status.palette-cancel": "\u5DF2\u53D6\u6D88\u4FEE\u6539\uFF0C\u8C03\u8272\u76D8\u5DF2\u6062\u590D",
+      "status.palette-joint": "\u5DF2\u4FEE\u6539\u8054\u5408 RGBA \u7B2C {n} \u9879\uFF08Alpha={a}\uFF09\uFF0C\u6B63\u5728\u91CD\u65B0\u7F16\u7801\u2026",
+      "status.palette-color": "\u5DF2\u4FEE\u6539\u8C03\u8272\u76D8\u7B2C {n} \u9879\uFF0C\u6B63\u5728\u91CD\u65B0\u7F16\u7801\u2026",
+      "status.palette-alpha": "\u5DF2\u4FEE\u6539 Alpha \u8C03\u8272\u76D8\u7B2C {n} \u9879\uFF0C\u6B63\u5728\u91CD\u65B0\u7F16\u7801\u2026",
+      "status.palette-ok": "\u53D6\u8272\u6846\u4FEE\u6539\u5DF2\u5E94\u7528",
+      "bit.color": "{d} bit\uFF08{n} \u8272\uFF09",
+      "bit.per-channel": "{d} bit\uFF08{n} \u7EA7/\u901A\u9053\uFF09",
+      "bit.alpha": "{d} bit\uFF08{n} \u7EA7\uFF09",
+      "bit.per-pixel": "{d} bit\uFF08{n} \u7EA7/\u50CF\u7D20\uFF09",
+      "info.file": "\u6587\u4EF6\uFF1A{label}",
+      "info.model": "\u6A21\u578B\uFF1A{model}",
+      "info.model-direct": "\u975E\u7D22\u5F15\u8272",
+      "info.palette": "\u8C03\u8272\u76D8\uFF1A{p}",
+      "info.palette-joint": "\u8054\u5408 RGBA\uFF08bit5\uFF09",
+      "info.palette-dual": "\u53CC\u5C42\u72EC\u7ACB",
+      "info.depth": "\u4F4D\u6DF1\uFF1A\u989C\u8272 {c} bit / alpha {a} bit",
+      "info.scheme": "\u65B9\u6848\uFF1A{c} / {a}",
+      "info.format": "\u683C\u5F0F\uFF1A{c} / {a}",
+      "info.bytes": "\u5927\u5C0F\uFF1A{size}",
+      "info.lossy": "\u6709\u635F\uFF1A\u989C\u8272 {c} / alpha {a}",
+      "yes": "\u662F",
+      "no": "\u5426",
+      "info.ratio": "\u76F8\u5BF9\u6E90\u6587\u4EF6\uFF1A{pct}%\uFF08\u6E90 {size}\uFF09",
+      "info.warn": "\u8B66\u544A\uFF1A{msg}",
+      "scheme.s0-short": "S0 \u65E0\u538B\u7F29",
+      "scheme.s8-short": "S8 \u4F4D\u5E73\u9762",
+      "status.alpha-requant": "\u5DF2\u6309 Alpha {label} \u91CD\u65B0\u91CF\u5316\uFF1A\u8054\u5408\u76D8 {levels} \u4E2A\u900F\u660E\u5EA6\u7EA7 / {n} \u9879\uFF08\u6587\u4EF6\u5934\u7D22\u5F15\u4F4D\u6DF1 {d} bit\uFF09",
+      "status.alpha-cap": "{v} bit\uFF08\u4E0A\u9650 {n} \u7EA7\uFF09",
+      "status.depth-requant": "\u5DF2\u6309 {d} bit \u4ECE\u539F\u59CB\u50CF\u7D20\u91CD\u65B0\u91CF\u5316\u8054\u5408\u8C03\u8272\u76D8\uFF1A{n} \u9879\uFF08\u6587\u4EF6\u5934\u7D22\u5F15\u4F4D\u6DF1 {fd} bit\uFF09",
+      "status.joint-cap": "\u4E0A\u9650 {v} \u9879",
+      "status.joint-reserve": "\u9884\u7559 {v} \u4E2A\u534A\u900F\u660E\u9879",
+      "status.joint-recolor": "\u5DF2\u6309\u8054\u5408\u76D8 {label} \u91CD\u65B0\u9009\u8272\uFF1A{n} \u9879 / {levels} \u4E2A Alpha \u7EA7\uFF08\u6587\u4EF6\u5934\u7D22\u5F15\u4F4D\u6DF1 {d} bit\uFF09",
+      "status.switch-joint": "\u5DF2\u5207\u6362\u5230\u8054\u5408 RGBA \u8C03\u8272\u76D8\uFF1ARGB / Alpha \u7EC4\u7981\u7528\uFF0C\u8054\u5408\u76D8\u7EC4\u542F\u7528",
+      "status.switch-dual": "\u5DF2\u5207\u6362\u5230\u72EC\u7ACB\u8C03\u8272\u76D8\uFF1ARGB / Alpha \u7EC4\u6062\u590D\uFF0C\u8054\u5408\u76D8\u7EC4\u7981\u7528",
+      "status.joint-method": "\u5DF2\u6309\u8054\u5408\u76D8\u300C{label}\u300D\u91CD\u65B0\u9009\u8272",
+      "status.init": "\u6253\u5F00 .vadg \u67E5\u770B\uFF0C\u6216\u6253\u5F00 PNG / JPEG / WebP \u7B49\u56FE\u7247\u8F6C\u7801\u4E3A .vadg"
+    },
+    en: {
+      "title": "VADG Viewer / Transcoder",
+      "subtitle": "Pure JavaScript, no server needed: open a .vadg to view it, or convert PNG / JPEG / WebP and other images into .vadg to download.",
+      "lang.label": "Language",
+      "file.button": "Choose file (.vadg or image)",
+      "sample": "Load built-in sample",
+      "encode": "Transcode to VADG",
+      "encode-auto": "Auto VADG (quality first)",
+      "encode-auto.title": "No parameters needed: picks the joint palette by quality target; preview only, no download",
+      "save-vadg": "Download .vadg",
+      "download": "Export PNG",
+      "vadg-size": "VADG: {s}",
+      "dropzone": "You can also drop a .vadg or any common image here",
+      "info.legend": "Image preview & file info",
+      "source.empty": "No file loaded yet.",
+      "quality.title": "Perceptual fidelity by CIE Lab color difference: badly reconstructed patches sharply lower the score",
+      "quality.score": "Quality score: \u2014",
+      "quality.value": "Quality score: {score} / {percent}%{goal}",
+      "quality.goal": " (target {p}%)",
+      "info.empty": "No image loaded yet.",
+      "enc.params": "Encoding parameters",
+      "color-model": "Color model",
+      "model.indexed": "INDEXED palette (only supported mode)",
+      "model.direct": "Non-indexed mode (transcoding not implemented, unavailable)",
+      "model.hint": "Transcoding always uses an INDEXED palette; non-indexed compression is not implemented, so this dropdown is disabled. Bit depth means palette index width.",
+      "has-alpha": "Include Alpha (flags bit1)",
+      "joint-palette": "Joint RGBA palette (flags bit5, INDEXED only)",
+      "joint.flaghint": "Joint mode merges (RGB, Alpha) into one RGBA palette; when checked, the RGB / Alpha groups are disabled and the joint group below is enabled.",
+      "rgb.legend": "RGB layer (depth \xB7 scheme \xB7 palette)",
+      "color-depth": "Color depth",
+      "color-depth.indexed": "Color depth (index)",
+      "color-depth.direct": "Color depth (per channel)",
+      "alpha-depth-label": "Alpha depth",
+      "scheme": "Compression scheme",
+      "scheme.auto": "Auto (recommended)",
+      "scheme.auto-joint": "Auto (S8 recommended)",
+      "scheme.s0": "S0 no compression",
+      "scheme.s8": "S8 bit-plane context",
+      "scheme.s8-rec": "S8 bit-plane context (recommended)",
+      "palette.method": "Palette selection",
+      "method.adaptive": "Adaptive (median cut)",
+      "method.adaptive-gray": "Adaptive (gray ramp)",
+      "method.selective": "Selective (frequency first)",
+      "method.perceptual": "Perceptual (weighted)",
+      "method.dither": "Dither (adaptive + dithering)",
+      "method.current": "Current algorithm (3-way split \xB7 fine selection)",
+      "palette.preview": "Palette preview",
+      "palette.colors-suffix": "colors (similar adjacent)",
+      "palette.levels-suffix": "levels (black \u2192 white grayscale)",
+      "palette.joint-pre": "\xB7",
+      "palette.joint-suffix": "entries actual (N is cap, checkerboard = transparent)",
+      "palette.colors": "{n} colors (similar colors adjacent)",
+      "palette.levels": "{n} levels (black \u2192 white grayscale)",
+      "palette.joint-title": "RGBA palette preview",
+      "palette.joint-note": " \xB7 {n} entries actual (N is the cap, checkerboard = transparent)",
+      "semi.legend": " \xB7 red frame = semitransparent entry (8 &lt; Alpha &lt; 255)",
+      "rgb.hint": 'Under INDEXED, extract the RGB palette by the chosen method (Adaptive / median cut by default) and order by spatial locality to improve compression; click a cell to open the color picker, edits re-encode and refresh the preview automatically. Schemes are S0 or S8; S8 compresses the index matrix with bit-plane context. Changing color depth re-quantizes the palette from the original pixels; images with inherently few colors (like UI icons) may keep the same entry count. When the joint palette is checked this group is disabled and RGBA entries are set in the "Joint RGBA palette" group below. In non-indexed mode depth means bits per channel (1\u201316) and no palette is needed.',
+      "alpha.legend": "Alpha layer (depth \xB7 scheme \xB7 palette)",
+      "alpha.hint": 'Unchecking "Include Alpha" above removes the alpha layer entirely (no palette, no compressed chunk) and reduces size. When the joint palette is checked this group is disabled: alpha is not a separate layer; transparency lives in the A channel of each joint RGBA entry below, with the reserved semitransparent count set in the joint group. In independent mode depth gives the upper bound of selectable levels <code>2^d</code>, and palette selection decides which levels are picked; click an alpha palette cell to edit its gray level, which re-encodes and refreshes automatically.',
+      "joint.legend": "Joint RGBA palette (bit5)",
+      "joint.max": "Joint palette color cap (N)",
+      "joint.max.title": "Maximum RGBA joint palette entries; fully transparent merges into 1, the rest allocated by frequency, depth derived from the actual count",
+      "joint.semi": "Reserved semitransparent colors",
+      "joint.semi.title": "Palette slots reserved for 8 &lt; Alpha &lt; 255; opaque colors take the remaining slots, default max(0, floor(log2(N/8))): 0 for N&lt;16, 1 for 16\u201331, 2 for 32\u201363, 3 for 64\u2013127, 5 from 256. User can override; disabled and 0 when no semitransparent pixels; auto-reduced for small N to preserve silhouettes; rewritten to the actual count after selection",
+      "joint.method.title": "Standard methods share names and meanings with the independent palettes; the current algorithm keeps 3-way split, perceptual merge, outline priority and the real alpha histogram",
+      "joint.hint": 'Split by alpha into 3 classes: fully/near transparent merges into 1 entry, semitransparent colors <code>8 &lt; Alpha &lt; 255</code> exclusively occupy the "reserved semitransparent" slots, opaque colors take the rest \u2014 the two classes never compete. "Palette selection" defaults to the current algorithm (real alpha histogram + outline priority + 3-level dedup); Adaptive / Selective / Perceptual / Dither are standard methods synonymous with the independent palettes, still honoring 3-way split, similar-color merge and Morton locality ordering, with Dither adding Floyd\u2013Steinberg error diffusion. The reserved count defaults to <code>max(0, floor(log2(N/8)))</code> (0 for N&lt;16, 1 for 16\u201331, 2 for 32\u201363, 3 for 64\u2013127, 5 from 256), updates automatically when N changes (kept if manually edited); when the source has no semitransparent pixels (alpha all 255) it is set to 0 and disabled, and after selection the input is rewritten with the **actual** number of semitransparent entries (the request may be unattainable for small N or monochrome images). The status bar reports the actual count and the header depth derived by <code>ceil(log2 actual count)</code>. Smaller N means smaller files but more error. Click a cell to open the RGBA picker and edit each RGB and Alpha. Unchecking the box disables this group and restores the RGB / Alpha groups.',
+      "bottom.hint": 'Changing depth, scheme or palette method re-encodes and refreshes the preview instantly, and the quality score updates with it. "Auto VADG (quality first)" needs no parameters, generates a preview only and does not download; confirm, then click "Download .vadg". For size choose S8 (bit-plane context), which applies to the INDEXED alpha layer, standalone RGB index layer and joint RGBA color layer. Large images are scaled down to within 2048 px.',
+      "footer": "To display VADG on a page just use <code>VADG.render('#view', './image.vadg')</code>; to transcode use <code>VADGEncoder.imageToVadg(file)</code>. See <code>README.md</code> for details.",
+      "dialog.title": "Edit palette entry",
+      "dialog.preview": "Preview",
+      "dialog.ok": "OK",
+      "dialog.cancel": "Cancel",
+      "dlg.joint": "Edit joint RGBA entry {n} (bit5)",
+      "dlg.color": "Edit RGB entry {n}",
+      "dlg.alpha": "Edit Alpha gray entry {n}",
+      "dlg.editing-joint": "Editing joint RGBA entry {n}: set RGB and this entry's Alpha separately\u2026",
+      "dlg.editing": "Editing palette entry {n}\u2026",
+      "status.reading": "Reading {name} \u2026",
+      "status.loaded-vadg": "VADG loaded; you can re-encode or export PNG",
+      "status.img-loaded": "Image loaded, adjust parameters for instant preview",
+      "status.read-fail": "Read failed: {msg}",
+      "status.quality-hint-load": "No original pixels to compare for a loaded .vadg",
+      "status.quality-hint-gen": "Quality score appears after generating a VADG preview",
+      "status.size-limit": " (scaled down to within 2048 px)",
+      "info.size": "Size: {w} \xD7 {h}",
+      "info.colors": "Distinct colors: {n}",
+      "info.colors-over": "over 256",
+      "info.tip": 'Adjusting parameters on the right refreshes the preview instantly; you can also click "Transcode to VADG".',
+      "status.encoding": "Transcode done: {size}, quality {q}",
+      "status.encode-fail": "Transcode failed: {msg}",
+      "status.auto-running": "Auto-transcoding to VADG (quality first)\u2026",
+      "info.auto-title": "[Auto VADG \xB7 quality first]",
+      "info.auto-palette": "Palette: {type}{joint}",
+      "info.auto-joint": " joint RGBA (bit5)",
+      "info.auto-dual": " RGB dual-layer",
+      "info.auto-search": "Search: N={n} (dominant floor {floor}), {semi} semitransparent slots reserved{actual}",
+      "info.auto-search-actual": " ({n} actual)",
+      "info.auto-quality": "Quality target: {pct}% (estimated {q} at selection)",
+      "info.auto-scheme": "Scheme: {scheme} ({n} candidates compared{trunc})",
+      "info.auto-trunc": ", search budget truncated",
+      "info.auto-result": "Result: {size}; preview generated, not downloaded",
+      "status.auto-done": "Auto transcode done: measured quality {q} / target {target}, {size} (preview only, not downloaded)",
+      "status.auto-fail": "Auto transcode failed: {msg}",
+      "sample.builtin": "builtin_sample.vadg (built-in sample)",
+      "status.sample-loaded": "Built-in sample loaded",
+      "status.load-fail": "Load failed: {msg}",
+      "status.downloaded": "Downloaded {name}",
+      "status.png-exported": "PNG exported",
+      "status.png-fail": "PNG export failed: {msg}",
+      "status.palette-cancel": "Edit cancelled, palette restored",
+      "status.palette-joint": "Edited joint RGBA entry {n} (Alpha={a}), re-encoding\u2026",
+      "status.palette-color": "Edited palette entry {n}, re-encoding\u2026",
+      "status.palette-alpha": "Edited Alpha palette entry {n}, re-encoding\u2026",
+      "status.palette-ok": "Picker changes applied",
+      "bit.color": "{d} bit ({n} colors)",
+      "bit.per-channel": "{d} bit ({n} levels/channel)",
+      "bit.alpha": "{d} bit ({n} levels)",
+      "bit.per-pixel": "{d} bit ({n} levels/pixel)",
+      "info.file": "File: {label}",
+      "info.model": "Model: {model}",
+      "info.model-direct": "non-indexed",
+      "info.palette": "Palette: {p}",
+      "info.palette-joint": "joint RGBA (bit5)",
+      "info.palette-dual": "two independent",
+      "info.depth": "Depth: color {c} bit / alpha {a} bit",
+      "info.scheme": "Scheme: {c} / {a}",
+      "info.format": "Format: {c} / {a}",
+      "info.bytes": "Size: {size}",
+      "info.lossy": "Lossy: color {c} / alpha {a}",
+      "yes": "yes",
+      "no": "no",
+      "info.ratio": "Relative to source: {pct}% (source {size})",
+      "info.warn": "Warning: {msg}",
+      "scheme.s0-short": "S0 none",
+      "scheme.s8-short": "S8 bit-plane",
+      "status.alpha-requant": "Re-quantized by Alpha {label}: joint palette {levels} transparency levels / {n} entries (header index depth {d} bit)",
+      "status.alpha-cap": "{v} bit (cap {n} levels)",
+      "status.depth-requant": "Re-quantized joint palette from original pixels at {d} bit: {n} entries (header index depth {fd} bit)",
+      "status.joint-cap": "cap {v} entries",
+      "status.joint-reserve": "reserve {v} semitransparent entries",
+      "status.joint-recolor": "Re-selected joint palette by {label}: {n} entries / {levels} alpha levels (header index depth {d} bit)",
+      "status.switch-joint": "Switched to joint RGBA palette: RGB / Alpha groups disabled, joint group enabled",
+      "status.switch-dual": "Switched to independent palettes: RGB / Alpha groups restored, joint group disabled",
+      "status.joint-method": 'Re-selected joint palette by "{label}"',
+      "status.init": "Open a .vadg to view, or open PNG / JPEG / WebP and other images to transcode into .vadg"
+    },
+    fr: {
+      "title": "Visionneuse / Transcodeur VADG",
+      "subtitle": "JavaScript pur, sans serveur : ouvrez un .vadg pour l'afficher, ou convertissez PNG / JPEG / WebP et d'autres images en .vadg \xE0 t\xE9l\xE9charger.",
+      "lang.label": "Langue",
+      "file.button": "Choisir un fichier (.vadg ou image)",
+      "sample": "Charger l'\xE9chantillon int\xE9gr\xE9",
+      "encode": "Transcoder en VADG",
+      "encode-auto": "VADG auto (qualit\xE9 prioritaire)",
+      "encode-auto.title": "Aucun param\xE8tre requis : choisit la palette jointe selon la qualit\xE9 ; aper\xE7u uniquement, aucun t\xE9l\xE9chargement",
+      "save-vadg": "T\xE9l\xE9charger .vadg",
+      "download": "Exporter PNG",
+      "vadg-size": "VADG : {s}",
+      "dropzone": "Vous pouvez aussi d\xE9poser un .vadg ou toute image courante ici",
+      "info.legend": "Aper\xE7u de l'image et infos du fichier",
+      "source.empty": "Aucun fichier charg\xE9.",
+      "quality.title": "Fid\xE9lit\xE9 perceptive par diff\xE9rence de couleur CIE Lab : les zones mal reconstruites font chuter le score",
+      "quality.score": "Score de qualit\xE9 : \u2014",
+      "quality.value": "Score de qualit\xE9 : {score} / {percent}%{goal}",
+      "quality.goal": " (cible {p} %)",
+      "info.empty": "Aucune image charg\xE9e.",
+      "enc.params": "Param\xE8tres d'encodage",
+      "color-model": "Mod\xE8le de couleur",
+      "model.indexed": "Palette INDEXED (seul mode pris en charge)",
+      "model.direct": "Mode non index\xE9 (transcodage non impl\xE9ment\xE9, indisponible)",
+      "model.hint": "Le transcodage utilise toujours une palette INDEXED ; la compression non index\xE9e n'est pas impl\xE9ment\xE9e, donc cette liste est d\xE9sactiv\xE9e. La profondeur est la largeur de l'index de palette.",
+      "has-alpha": "Inclure Alpha (flags bit1)",
+      "joint-palette": "Palette RGBA jointe (flags bit5, INDEXED uniquement)",
+      "joint.flaghint": "Le mode joint fusionne (RGB, Alpha) en une palette RGBA ; une fois coch\xE9, les groupes RGB / Alpha sont d\xE9sactiv\xE9s et le groupe joint ci-dessous est activ\xE9.",
+      "rgb.legend": "Couche RGB (profondeur \xB7 sch\xE9ma \xB7 palette)",
+      "color-depth": "Profondeur de couleur",
+      "color-depth.indexed": "Profondeur de couleur (index)",
+      "color-depth.direct": "Profondeur de couleur (par canal)",
+      "alpha-depth-label": "Profondeur Alpha",
+      "scheme": "Sch\xE9ma de compression",
+      "scheme.auto": "Auto (recommand\xE9)",
+      "scheme.auto-joint": "Auto (S8 recommand\xE9)",
+      "scheme.s0": "S0 sans compression",
+      "scheme.s8": "S8 plans de bits contextuels",
+      "scheme.s8-rec": "S8 plans de bits contextuels (recommand\xE9)",
+      "palette.method": "S\xE9lection de palette",
+      "method.adaptive": "Adaptive (coupe m\xE9diane)",
+      "method.adaptive-gray": "Adaptive (rampe de gris)",
+      "method.selective": "Selective (fr\xE9quence d'abord)",
+      "method.perceptual": "Perceptual (pond\xE9r\xE9)",
+      "method.dither": "Dither (adaptatif + tramage)",
+      "method.current": "Algorithme actuel (3 voies \xB7 s\xE9lection fine)",
+      "palette.preview": "Aper\xE7u de la palette",
+      "palette.colors-suffix": "couleurs (similaires adjacentes)",
+      "palette.levels-suffix": "niveaux (noir \u2192 blanc en gris)",
+      "palette.joint-pre": "\xB7",
+      "palette.joint-suffix": "entr\xE9es r\xE9elles (N est la limite, damier = transparent)",
+      "palette.colors": "{n} couleurs (similaires adjacentes)",
+      "palette.levels": "{n} niveaux (noir \u2192 blanc en gris)",
+      "palette.joint-title": "Aper\xE7u de la palette RGBA",
+      "palette.joint-note": " \xB7 {n} entr\xE9es r\xE9elles (N est la limite, damier = transparent)",
+      "semi.legend": " \xB7 cadre rouge = entr\xE9e semi-transparente (8 &lt; Alpha &lt; 255)",
+      "rgb.hint": "En INDEXED, extrait la palette RGB selon la m\xE9thode choisie (Adaptive / coupe m\xE9diane par d\xE9faut) et ordonne par proximit\xE9 spatiale pour am\xE9liorer la compression ; cliquez sur une case pour ouvrir le s\xE9lecteur, les modifications r\xE9-encodent et rafra\xEEchissent l'aper\xE7u automatiquement. Les sch\xE9mas sont S0 ou S8 ; S8 compresse la matrice d'index par plans de bits contextuels. Changer la profondeur requantifie la palette \xE0 partir des pixels d'origine ; les images peu color\xE9es (comme les ic\xF4nes UI) peuvent garder le m\xEAme nombre d'entr\xE9es. Si la palette jointe est coch\xE9e, ce groupe est d\xE9sactiv\xE9 et les entr\xE9es RGBA se r\xE8glent dans le groupe \xAB Palette RGBA jointe \xBB ci-dessous. En mode non index\xE9, la profondeur est le nombre de bits par canal (1\u201316) et aucune palette n'est n\xE9cessaire.",
+      "alpha.legend": "Couche Alpha (profondeur \xB7 sch\xE9ma \xB7 palette)",
+      "alpha.hint": "D\xE9cocher \xAB Inclure Alpha \xBB ci-dessus supprime enti\xE8rement la couche alpha (pas de palette, pas de bloc compress\xE9) et r\xE9duit la taille. Si la palette jointe est coch\xE9e, ce groupe est d\xE9sactiv\xE9 : alpha n'est pas une couche s\xE9par\xE9e, la transparence r\xE9side dans le canal A de chaque entr\xE9e RGBA jointe ci-dessous, et le nombre de semi-transparentes r\xE9serv\xE9es se r\xE8gle dans le groupe joint. En mode ind\xE9pendant, la profondeur donne la limite sup\xE9rieure des niveaux <code>2^d</code>, et la s\xE9lection de palette d\xE9cide quels niveaux sont choisis ; cliquez sur une case de la palette alpha pour modifier son niveau de gris, ce qui r\xE9-encode et rafra\xEEchit automatiquement.",
+      "joint.legend": "Palette RGBA jointe (bit5)",
+      "joint.max": "Limite de couleurs de la palette jointe (N)",
+      "joint.max.title": "Nombre maximum d'entr\xE9es de la palette RGBA jointe ; tout transparent fusionne en 1, le reste allou\xE9 par fr\xE9quence, profondeur d\xE9duite du nombre r\xE9el",
+      "joint.semi": "Couleurs semi-transparentes r\xE9serv\xE9es",
+      "joint.semi.title": "Cases r\xE9serv\xE9es \xE0 8 &lt; Alpha &lt; 255 ; les couleurs opaques prennent les autres, valeur par d\xE9faut max(0, floor(log2(N/8))) : 0 pour N&lt;16, 1 pour 16\u201331, 2 pour 32\u201363, 3 pour 64\u2013127, 5 d\xE8s 256. Modifiable ; d\xE9sactiv\xE9 et \xE0 0 sans pixels semi-transparents ; r\xE9duit automatiquement pour petit N ; r\xE9\xE9crit au nombre r\xE9el apr\xE8s s\xE9lection",
+      "joint.method.title": "Les m\xE9thodes standard portent les m\xEAmes noms et sens que les palettes ind\xE9pendantes ; l'algorithme actuel conserve s\xE9paration 3 voies, fusion perceptive, priorit\xE9 aux contours et l'histogramme alpha r\xE9el",
+      "joint.hint": "S\xE9paration par alpha en 3 classes : transparent/proche transparent fusionne en 1 entr\xE9e, les semi-transparentes <code>8 &lt; Alpha &lt; 255</code> occupent exclusivement les cases \xAB semi-transparentes r\xE9serv\xE9es \xBB, les opaques prennent le reste \u2014 les deux classes ne se concurrencent pas. \xAB S\xE9lection de palette \xBB utilise par d\xE9faut l'algorithme actuel (histogramme alpha r\xE9el + priorit\xE9 aux contours + d\xE9duplication \xE0 3 niveaux) ; Adaptive / Selective / Perceptual / Dither sont des m\xE9thodes\u6807\u51C6 synonymes des palettes ind\xE9pendantes, respectant toujours s\xE9paration 3 voies, fusion des couleurs similaires et ordre de proximit\xE9 de Morton, Dither ajoutant la diffusion d'erreur Floyd\u2013Steinberg. Le nombre r\xE9serv\xE9 vaut par d\xE9faut <code>max(0, floor(log2(N/8)))</code> (0 pour N&lt;16, 1 pour 16\u201331, 2 pour 32\u201363, 3 pour 64\u2013127, 5 d\xE8s 256), se met \xE0 jour quand N change (conserv\xE9 si modifi\xE9 manuellement) ; sans pixels semi-transparents (alpha tout \xE0 255) il passe \xE0 0 et est d\xE9sactiv\xE9, et apr\xE8s s\xE9lection le champ est r\xE9\xE9crit avec le nombre **r\xE9el** d'entr\xE9es semi-transparentes (la demande peut \xEAtre irr\xE9alisable pour petit N ou image monochrome). La barre d'\xE9tat rapporte le nombre r\xE9el et la profondeur d'en-t\xEAte d\xE9duite par <code>ceil(log2 nombre r\xE9el)</code>. Plus N est petit, plus le fichier est petit mais l'erreur grande. Cliquez sur une case pour ouvrir le s\xE9lecteur RGBA et modifier chaque RGB et Alpha. D\xE9cocher la case d\xE9sactive ce groupe et restaure les groupes RGB / Alpha.",
+      "bottom.hint": "Changer profondeur, sch\xE9ma ou m\xE9thode de palette r\xE9-encode et rafra\xEEchit l'aper\xE7u instantan\xE9ment, et le score de qualit\xE9 se met \xE0 jour. \xAB VADG auto (qualit\xE9 prioritaire) \xBB ne n\xE9cessite aucun param\xE8tre, g\xE9n\xE8re un aper\xE7u uniquement et ne t\xE9l\xE9charge pas ; confirmez, puis cliquez sur \xAB T\xE9l\xE9charger .vadg \xBB. Pour la taille, choisissez S8 (plans de bits contextuels), applicable \xE0 la couche alpha INDEXED, \xE0 la couche d'index RGB ind\xE9pendante et \xE0 la couche de couleur RGBA jointe. Les grandes images sont r\xE9duites \xE0 2048 px.",
+      "footer": "Pour afficher VADG sur une page, utilisez <code>VADG.render('#view', './image.vadg')</code> ; pour transcoder, <code>VADGEncoder.imageToVadg(file)</code>. Voir <code>README.md</code> pour les d\xE9tails.",
+      "dialog.title": "Modifier l'entr\xE9e de palette",
+      "dialog.preview": "Aper\xE7u",
+      "dialog.ok": "OK",
+      "dialog.cancel": "Annuler",
+      "dlg.joint": "Modifier l'entr\xE9e RGBA jointe {n} (bit5)",
+      "dlg.color": "Modifier l'entr\xE9e RGB {n}",
+      "dlg.alpha": "Modifier l'entr\xE9e grise Alpha {n}",
+      "dlg.editing-joint": "Modification de l'entr\xE9e RGBA jointe {n} : RGB et Alpha de cette entr\xE9e s\xE9par\xE9ment\u2026",
+      "dlg.editing": "Modification de l'entr\xE9e de palette {n}\u2026",
+      "status.reading": "Lecture de {name} \u2026",
+      "status.loaded-vadg": "VADG charg\xE9 ; r\xE9-encodez ou exportez en PNG",
+      "status.img-loaded": "Image charg\xE9e, ajustez les param\xE8tres pour un aper\xE7u instantan\xE9",
+      "status.read-fail": "\xC9chec de lecture : {msg}",
+      "status.quality-hint-load": "Aucun pixel d'origine \xE0 comparer pour un .vadg charg\xE9",
+      "status.quality-hint-gen": "Le score appara\xEEt apr\xE8s g\xE9n\xE9ration d'un aper\xE7u VADG",
+      "status.size-limit": " (r\xE9duit \xE0 2048 px)",
+      "info.size": "Taille : {w} \xD7 {h}",
+      "info.colors": "Couleurs distinctes : {n}",
+      "info.colors-over": "plus de 256",
+      "info.tip": "Ajuster les param\xE8tres \xE0 droite rafra\xEEchit l'aper\xE7u ; vous pouvez aussi cliquer sur \xAB Transcoder en VADG \xBB.",
+      "status.encoding": "Transcodage termin\xE9 : {size}, qualit\xE9 {q}",
+      "status.encode-fail": "\xC9chec du transcodage : {msg}",
+      "status.auto-running": "Transcodage auto en VADG (qualit\xE9 prioritaire)\u2026",
+      "info.auto-title": "[VADG auto \xB7 qualit\xE9 prioritaire]",
+      "info.auto-palette": "Palette : {type}{joint}",
+      "info.auto-joint": " RGBA jointe (bit5)",
+      "info.auto-dual": " RGB \xE0 deux couches",
+      "info.auto-search": "Recherche : N={n} (plancher dominant {floor}), {semi} cases semi-transparentes r\xE9serv\xE9es{actual}",
+      "info.auto-search-actual": " ({n} r\xE9elles)",
+      "info.auto-quality": "Cible qualit\xE9 : {pct} % (estim\xE9e {q} \xE0 la s\xE9lection)",
+      "info.auto-scheme": "Sch\xE9ma : {scheme} ({n} candidats compar\xE9s{trunc})",
+      "info.auto-trunc": ", budget de recherche tronqu\xE9",
+      "info.auto-result": "R\xE9sultat : {size} ; aper\xE7u g\xE9n\xE9r\xE9, non t\xE9l\xE9charg\xE9",
+      "status.auto-done": "Transcodage auto termin\xE9 : qualit\xE9 mesur\xE9e {q} / cible {target}, {size} (aper\xE7u seul, non t\xE9l\xE9charg\xE9)",
+      "status.auto-fail": "\xC9chec du transcodage auto : {msg}",
+      "sample.builtin": "builtin_sample.vadg (\xE9chantillon int\xE9gr\xE9)",
+      "status.sample-loaded": "\xC9chantillon int\xE9gr\xE9 charg\xE9",
+      "status.load-fail": "\xC9chec du chargement : {msg}",
+      "status.downloaded": "T\xE9l\xE9charg\xE9 {name}",
+      "status.png-exported": "PNG export\xE9",
+      "status.png-fail": "\xC9chec de l'export PNG : {msg}",
+      "status.palette-cancel": "Modification annul\xE9e, palette restaur\xE9e",
+      "status.palette-joint": "Entr\xE9e RGBA jointe {n} modifi\xE9e (Alpha={a}), r\xE9-encodage\u2026",
+      "status.palette-color": "Entr\xE9e de palette {n} modifi\xE9e, r\xE9-encodage\u2026",
+      "status.palette-alpha": "Entr\xE9e de palette Alpha {n} modifi\xE9e, r\xE9-encodage\u2026",
+      "status.palette-ok": "Modifications du s\xE9lecteur appliqu\xE9es",
+      "bit.color": "{d} bit ({n} couleurs)",
+      "bit.per-channel": "{d} bit ({n} niveaux/canal)",
+      "bit.alpha": "{d} bit ({n} niveaux)",
+      "bit.per-pixel": "{d} bit ({n} niveaux/pixel)",
+      "info.file": "Fichier : {label}",
+      "info.model": "Mod\xE8le : {model}",
+      "info.model-direct": "non index\xE9",
+      "info.palette": "Palette : {p}",
+      "info.palette-joint": "RGBA jointe (bit5)",
+      "info.palette-dual": "deux ind\xE9pendantes",
+      "info.depth": "Profondeur : couleur {c} bit / alpha {a} bit",
+      "info.scheme": "Sch\xE9ma : {c} / {a}",
+      "info.format": "Format : {c} / {a}",
+      "info.bytes": "Taille : {size}",
+      "info.lossy": "Perte : couleur {c} / alpha {a}",
+      "yes": "oui",
+      "no": "non",
+      "info.ratio": "Par rapport \xE0 la source : {pct} % (source {size})",
+      "info.warn": "Avertissement : {msg}",
+      "scheme.s0-short": "S0 aucun",
+      "scheme.s8-short": "S8 plans de bits",
+      "status.alpha-requant": "Requantifi\xE9 par Alpha {label} : palette jointe {levels} niveaux de transparence / {n} entr\xE9es (profondeur d'index d'en-t\xEAte {d} bit)",
+      "status.alpha-cap": "{v} bit (limite {n} niveaux)",
+      "status.depth-requant": "Palette jointe requantifi\xE9e depuis les pixels d'origine \xE0 {d} bit : {n} entr\xE9es (profondeur d'index d'en-t\xEAte {fd} bit)",
+      "status.joint-cap": "limite {v} entr\xE9es",
+      "status.joint-reserve": "r\xE9server {v} entr\xE9es semi-transparentes",
+      "status.joint-recolor": "Palette jointe re-s\xE9lectionn\xE9e par {label} : {n} entr\xE9es / {levels} niveaux alpha (profondeur d'index d'en-t\xEAte {d} bit)",
+      "status.switch-joint": "Passage \xE0 la palette RGBA jointe : groupes RGB / Alpha d\xE9sactiv\xE9s, groupe joint activ\xE9",
+      "status.switch-dual": "Passage aux palettes ind\xE9pendantes : groupes RGB / Alpha restaur\xE9s, groupe joint d\xE9sactiv\xE9",
+      "status.joint-method": "Palette jointe re-s\xE9lectionn\xE9e par \xAB {label} \xBB",
+      "status.init": "Ouvrez un .vadg \xE0 afficher, ou ouvrez PNG / JPEG / WebP et d'autres images \xE0 transcoder en .vadg"
+    },
+    ru: {
+      "title": "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0449\u0438\u043A / \u043A\u043E\u043D\u0432\u0435\u0440\u0442\u0435\u0440 VADG",
+      "subtitle": "\u0427\u0438\u0441\u0442\u044B\u0439 JavaScript, \u0431\u0435\u0437 \u0441\u0435\u0440\u0432\u0435\u0440\u0430: \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 .vadg \u0434\u043B\u044F \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u0443\u0439\u0442\u0435 PNG / JPEG / WebP \u0438 \u0434\u0440\u0443\u0433\u0438\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0432 .vadg \u0434\u043B\u044F \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u044F.",
+      "lang.label": "\u042F\u0437\u044B\u043A",
+      "file.button": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0444\u0430\u0439\u043B (.vadg \u0438\u043B\u0438 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435)",
+      "sample": "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0439 \u043F\u0440\u0438\u043C\u0435\u0440",
+      "encode": "\u041F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u0442\u044C \u0432 VADG",
+      "encode-auto": "\u0410\u0432\u0442\u043E VADG (\u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430)",
+      "encode-auto.title": "\u0411\u0435\u0437 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u043E\u0432: \u0432\u044B\u0431\u0438\u0440\u0430\u0435\u0442 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0443\u044E \u043F\u0430\u043B\u0438\u0442\u0440\u0443 \u043F\u043E \u0446\u0435\u043B\u0438 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430; \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440, \u0431\u0435\u0437 \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u043D\u0438\u044F",
+      "save-vadg": "\u0421\u043A\u0430\u0447\u0430\u0442\u044C .vadg",
+      "download": "\u042D\u043A\u0441\u043F\u043E\u0440\u0442 PNG",
+      "vadg-size": "VADG: {s}",
+      "dropzone": "\u0422\u0430\u043A\u0436\u0435 \u043C\u043E\u0436\u043D\u043E \u043F\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u044C .vadg \u0438\u043B\u0438 \u043B\u044E\u0431\u043E\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0441\u044E\u0434\u0430",
+      "info.legend": "\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0438 \u0438\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F \u043E \u0444\u0430\u0439\u043B\u0435",
+      "source.empty": "\u0424\u0430\u0439\u043B \u0435\u0449\u0451 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D.",
+      "quality.title": "\u0412\u043E\u0441\u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u043C\u043E\u0435 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E \u043F\u043E \u0446\u0432\u0435\u0442\u043E\u0432\u043E\u043C\u0443 \u0440\u0430\u0437\u043B\u0438\u0447\u0438\u044E CIE Lab: \u0441\u0438\u043B\u044C\u043D\u043E \u0438\u0441\u043A\u0430\u0436\u0451\u043D\u043D\u044B\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u0438 \u0440\u0435\u0437\u043A\u043E \u0441\u043D\u0438\u0436\u0430\u044E\u0442 \u043E\u0446\u0435\u043D\u043A\u0443",
+      "quality.score": "\u041E\u0446\u0435\u043D\u043A\u0430 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430: \u2014",
+      "quality.value": "\u041E\u0446\u0435\u043D\u043A\u0430 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430: {score} / {percent}%{goal}",
+      "quality.goal": " (\u0446\u0435\u043B\u044C {p}%)",
+      "info.empty": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0435\u0449\u0451 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E.",
+      "enc.params": "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u043A\u043E\u0434\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F",
+      "color-model": "\u0426\u0432\u0435\u0442\u043E\u0432\u0430\u044F \u043C\u043E\u0434\u0435\u043B\u044C",
+      "model.indexed": "\u041F\u0430\u043B\u0438\u0442\u0440\u0430 INDEXED (\u0435\u0434\u0438\u043D\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C)",
+      "model.direct": "\u041D\u0435\u0438\u043D\u0434\u0435\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C (\u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u0435 \u043D\u0435 \u0440\u0435\u0430\u043B\u0438\u0437\u043E\u0432\u0430\u043D\u043E)",
+      "model.hint": "\u041F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u0435 \u0432\u0441\u0435\u0433\u0434\u0430 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442 \u043F\u0430\u043B\u0438\u0442\u0440\u0443 INDEXED; \u043D\u0435\u0438\u043D\u0434\u0435\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\u0435 \u0441\u0436\u0430\u0442\u0438\u0435 \u043D\u0435 \u0440\u0435\u0430\u043B\u0438\u0437\u043E\u0432\u0430\u043D\u043E, \u043F\u043E\u044D\u0442\u043E\u043C\u0443 \u0441\u043F\u0438\u0441\u043E\u043A \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D. \u0413\u043B\u0443\u0431\u0438\u043D\u0430 \u2014 \u0448\u0438\u0440\u0438\u043D\u0430 \u0438\u043D\u0434\u0435\u043A\u0441\u0430 \u043F\u0430\u043B\u0438\u0442\u0440\u044B.",
+      "has-alpha": "\u0412\u043A\u043B\u044E\u0447\u0430\u0442\u044C Alpha (flags bit1)",
+      "joint-palette": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0430\u043B\u0438\u0442\u0440\u0430 RGBA (flags bit5, \u0442\u043E\u043B\u044C\u043A\u043E INDEXED)",
+      "joint.flaghint": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u044B\u0439 \u0440\u0435\u0436\u0438\u043C \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0435\u0442 (RGB, Alpha) \u0432 \u043E\u0434\u043D\u0443 \u043F\u0430\u043B\u0438\u0442\u0440\u0443 RGBA; \u043F\u0440\u0438 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0433\u0440\u0443\u043F\u043F\u044B RGB / Alpha \u043E\u0442\u043A\u043B\u044E\u0447\u0430\u044E\u0442\u0441\u044F, \u0430 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u0433\u0440\u0443\u043F\u043F\u0430 \u043D\u0438\u0436\u0435 \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442\u0441\u044F.",
+      "rgb.legend": "\u0421\u043B\u043E\u0439 RGB (\u0433\u043B\u0443\u0431\u0438\u043D\u0430 \xB7 \u0441\u0445\u0435\u043C\u0430 \xB7 \u043F\u0430\u043B\u0438\u0442\u0440\u0430)",
+      "color-depth": "\u0413\u043B\u0443\u0431\u0438\u043D\u0430 \u0446\u0432\u0435\u0442\u0430",
+      "color-depth.indexed": "\u0413\u043B\u0443\u0431\u0438\u043D\u0430 \u0446\u0432\u0435\u0442\u0430 (\u0438\u043D\u0434\u0435\u043A\u0441)",
+      "color-depth.direct": "\u0413\u043B\u0443\u0431\u0438\u043D\u0430 \u0446\u0432\u0435\u0442\u0430 (\u043D\u0430 \u043A\u0430\u043D\u0430\u043B)",
+      "alpha-depth-label": "\u0413\u043B\u0443\u0431\u0438\u043D\u0430 Alpha",
+      "scheme": "\u0421\u0445\u0435\u043C\u0430 \u0441\u0436\u0430\u0442\u0438\u044F",
+      "scheme.auto": "\u0410\u0432\u0442\u043E (\u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u0442\u0441\u044F)",
+      "scheme.auto-joint": "\u0410\u0432\u0442\u043E (\u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u0442\u0441\u044F S8)",
+      "scheme.s0": "S0 \u0431\u0435\u0437 \u0441\u0436\u0430\u0442\u0438\u044F",
+      "scheme.s8": "S8 \u0431\u0438\u0442\u043E\u0432\u044B\u0435 \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u0438 \u0441 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u043E\u043C",
+      "scheme.s8-rec": "S8 \u0431\u0438\u0442\u043E\u0432\u044B\u0435 \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u0438 \u0441 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u043E\u043C (\u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u0442\u0441\u044F)",
+      "palette.method": "\u0412\u044B\u0431\u043E\u0440 \u043F\u0430\u043B\u0438\u0442\u0440\u044B",
+      "method.adaptive": "Adaptive (\u043C\u0435\u0434\u0438\u0430\u043D\u043D\u043E\u0435 \u0434\u0435\u043B\u0435\u043D\u0438\u0435)",
+      "method.adaptive-gray": "Adaptive (\u0448\u043A\u0430\u043B\u0430 \u0441\u0435\u0440\u043E\u0433\u043E)",
+      "method.selective": "Selective (\u043F\u043E \u0447\u0430\u0441\u0442\u043E\u0442\u0435)",
+      "method.perceptual": "Perceptual (\u0432\u0437\u0432\u0435\u0448\u0435\u043D\u043D\u043E)",
+      "method.dither": "Dither (\u0430\u0434\u0430\u043F\u0442\u0438\u0432\u043D\u043E + \u0434\u0438\u0437\u0435\u0440\u0438\u043D\u0433)",
+      "method.current": "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0430\u043B\u0433\u043E\u0440\u0438\u0442\u043C (3 \u043F\u043E\u0442\u043E\u043A\u0430 \xB7 \u0442\u043E\u0447\u043D\u044B\u0439 \u0432\u044B\u0431\u043E\u0440)",
+      "palette.preview": "\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u043F\u0430\u043B\u0438\u0442\u0440\u044B",
+      "palette.colors-suffix": "\u0446\u0432\u0435\u0442\u043E\u0432 (\u043F\u043E\u0445\u043E\u0436\u0438\u0435 \u0440\u044F\u0434\u043E\u043C)",
+      "palette.levels-suffix": "\u0443\u0440\u043E\u0432\u043D\u0435\u0439 (\u0447\u0451\u0440\u043D\u044B\u0439 \u2192 \u0431\u0435\u043B\u044B\u0439)",
+      "palette.joint-pre": "\xB7 \u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438",
+      "palette.joint-suffix": "\u0437\u0430\u043F\u0438\u0441\u0435\u0439 (N \u2014 \u043F\u0440\u0435\u0434\u0435\u043B, \u0448\u0430\u0448\u043A\u0430 = \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u044C)",
+      "palette.colors": "{n} \u0446\u0432\u0435\u0442\u043E\u0432 (\u043F\u043E\u0445\u043E\u0436\u0438\u0435 \u0440\u044F\u0434\u043E\u043C)",
+      "palette.levels": "{n} \u0443\u0440\u043E\u0432\u043D\u0435\u0439 (\u0447\u0451\u0440\u043D\u044B\u0439 \u2192 \u0431\u0435\u043B\u044B\u0439)",
+      "palette.joint-title": "\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u043F\u0430\u043B\u0438\u0442\u0440\u044B RGBA",
+      "palette.joint-note": " \xB7 \u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438 {n} \u0437\u0430\u043F\u0438\u0441\u0435\u0439 (N \u2014 \u043F\u0440\u0435\u0434\u0435\u043B, \u0448\u0430\u0448\u043A\u0430 = \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u044C)",
+      "semi.legend": " \xB7 \u043A\u0440\u0430\u0441\u043D\u0430\u044F \u0440\u0430\u043C\u043A\u0430 = \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u0430\u044F \u0437\u0430\u043F\u0438\u0441\u044C (8 &lt; Alpha &lt; 255)",
+      "rgb.hint": "\u0412 INDEXED \u043F\u0430\u043B\u0438\u0442\u0440\u0430 RGB \u0438\u0437\u0432\u043B\u0435\u043A\u0430\u0435\u0442\u0441\u044F \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u043C \u043C\u0435\u0442\u043E\u0434\u043E\u043C (Adaptive / \u043C\u0435\u0434\u0438\u0430\u043D\u043D\u043E\u0435 \u0434\u0435\u043B\u0435\u043D\u0438\u0435 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E) \u0438 \u0443\u043F\u043E\u0440\u044F\u0434\u043E\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u043F\u043E \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0435\u043D\u043D\u043E\u0439 \u0431\u043B\u0438\u0437\u043E\u0441\u0442\u0438 \u0434\u043B\u044F \u043B\u0443\u0447\u0448\u0435\u0433\u043E \u0441\u0436\u0430\u0442\u0438\u044F; \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u044F\u0447\u0435\u0439\u043A\u0443, \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0432\u044B\u0431\u043E\u0440 \u0446\u0432\u0435\u0442\u0430 \u2014 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0441\u0440\u0430\u0437\u0443 \u043F\u0435\u0440\u0435\u043A\u043E\u0434\u0438\u0440\u0443\u044E\u0442 \u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u044E\u0442 \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440. \u0421\u0445\u0435\u043C\u044B: S0 \u0438\u043B\u0438 S8; S8 \u0441\u0436\u0438\u043C\u0430\u0435\u0442 \u043C\u0430\u0442\u0440\u0438\u0446\u0443 \u0438\u043D\u0434\u0435\u043A\u0441\u043E\u0432 \u0431\u0438\u0442\u043E\u0432\u044B\u043C\u0438 \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u044F\u043C\u0438 \u0441 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u043E\u043C. \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u0433\u043B\u0443\u0431\u0438\u043D\u044B \u0446\u0432\u0435\u0442\u0430 \u043F\u0435\u0440\u0435\u043A\u0432\u0430\u043D\u0442\u0443\u0435\u0442 \u043F\u0430\u043B\u0438\u0442\u0440\u0443 \u0438\u0437 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0445 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439; \u0443 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439 \u0441 \u0438\u0437\u043D\u0430\u0447\u0430\u043B\u044C\u043D\u043E \u043C\u0430\u043B\u044B\u043C \u0447\u0438\u0441\u043B\u043E\u043C \u0446\u0432\u0435\u0442\u043E\u0432 (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u0438\u043A\u043E\u043D\u043E\u043A UI) \u0447\u0438\u0441\u043B\u043E \u0437\u0430\u043F\u0438\u0441\u0435\u0439 \u043C\u043E\u0436\u0435\u0442 \u043D\u0435 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C\u0441\u044F. \u041F\u0440\u0438 \u0432\u043A\u043B\u044E\u0447\u0451\u043D\u043D\u043E\u0439 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u0439 \u043F\u0430\u043B\u0438\u0442\u0440\u0435 \u044D\u0442\u0430 \u0433\u0440\u0443\u043F\u043F\u0430 \u043E\u0442\u043A\u043B\u044E\u0447\u0430\u0435\u0442\u0441\u044F, \u0430 \u0437\u0430\u043F\u0438\u0441\u0438 RGBA \u0437\u0430\u0434\u0430\u044E\u0442\u0441\u044F \u0432 \u0433\u0440\u0443\u043F\u043F\u0435 \xAB\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0430\u043B\u0438\u0442\u0440\u0430 RGBA\xBB \u043D\u0438\u0436\u0435. \u0412 \u043D\u0435\u0438\u043D\u0434\u0435\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435 \u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u2014 \u0431\u0438\u0442\u044B \u043D\u0430 \u043A\u0430\u043D\u0430\u043B (1\u201316), \u043F\u0430\u043B\u0438\u0442\u0440\u0430 \u043D\u0435 \u043D\u0443\u0436\u043D\u0430.",
+      "alpha.legend": "\u0421\u043B\u043E\u0439 Alpha (\u0433\u043B\u0443\u0431\u0438\u043D\u0430 \xB7 \u0441\u0445\u0435\u043C\u0430 \xB7 \u043F\u0430\u043B\u0438\u0442\u0440\u0430)",
+      "alpha.hint": "\u0421\u043D\u044F\u0442\u0438\u0435 \u0444\u043B\u0430\u0433\u0430 \xAB\u0412\u043A\u043B\u044E\u0447\u0430\u0442\u044C Alpha\xBB \u043F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E \u0443\u0434\u0430\u043B\u044F\u0435\u0442 \u0441\u043B\u043E\u0439 alpha (\u0431\u0435\u0437 \u043F\u0430\u043B\u0438\u0442\u0440\u044B \u0438 \u0441\u0436\u0430\u0442\u043E\u0433\u043E \u0431\u043B\u043E\u043A\u0430), \u0443\u043C\u0435\u043D\u044C\u0448\u0430\u044F \u0440\u0430\u0437\u043C\u0435\u0440. \u041F\u0440\u0438 \u0432\u043A\u043B\u044E\u0447\u0451\u043D\u043D\u043E\u0439 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u0439 \u043F\u0430\u043B\u0438\u0442\u0440\u0435 \u044D\u0442\u0430 \u0433\u0440\u0443\u043F\u043F\u0430 \u043E\u0442\u043A\u043B\u044E\u0447\u0430\u0435\u0442\u0441\u044F: alpha \u043D\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u0441\u043B\u043E\u0439, \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u044C \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0432 \u043A\u0430\u043D\u0430\u043B\u0435 A \u043A\u0430\u0436\u0434\u043E\u0439 \u0437\u0430\u043F\u0438\u0441\u0438 RGBA \u043D\u0438\u0436\u0435, \u0430 \u0447\u0438\u0441\u043B\u043E \u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445 \u0437\u0430\u0434\u0430\u0451\u0442\u0441\u044F \u0432 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u0439 \u0433\u0440\u0443\u043F\u043F\u0435. \u0412 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435 \u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u0437\u0430\u0434\u0430\u0451\u0442 \u0432\u0435\u0440\u0445\u043D\u044E\u044E \u0433\u0440\u0430\u043D\u0438\u0446\u0443 \u0443\u0440\u043E\u0432\u043D\u0435\u0439 <code>2^d</code>, \u0430 \u0432\u044B\u0431\u043E\u0440 \u043F\u0430\u043B\u0438\u0442\u0440\u044B \u0440\u0435\u0448\u0430\u0435\u0442, \u043A\u0430\u043A\u0438\u0435 \u0443\u0440\u043E\u0432\u043D\u0438 \u0431\u0435\u0440\u0443\u0442\u0441\u044F; \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u044F\u0447\u0435\u0439\u043A\u0443 \u043F\u0430\u043B\u0438\u0442\u0440\u044B alpha, \u0447\u0442\u043E\u0431\u044B \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0443\u0440\u043E\u0432\u0435\u043D\u044C \u0441\u0435\u0440\u043E\u0433\u043E \u2014 \u044D\u0442\u043E \u0441\u0440\u0430\u0437\u0443 \u043F\u0435\u0440\u0435\u043A\u043E\u0434\u0438\u0440\u0443\u0435\u0442 \u0438 \u043E\u0431\u043D\u043E\u0432\u0438\u0442 \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440.",
+      "joint.legend": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0430\u043B\u0438\u0442\u0440\u0430 RGBA (bit5)",
+      "joint.max": "\u041F\u0440\u0435\u0434\u0435\u043B \u0446\u0432\u0435\u0442\u043E\u0432 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u0439 \u043F\u0430\u043B\u0438\u0442\u0440\u044B (N)",
+      "joint.max.title": "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C \u0437\u0430\u043F\u0438\u0441\u0435\u0439 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u0439 \u043F\u0430\u043B\u0438\u0442\u0440\u044B RGBA; \u043F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u044E\u0442\u0441\u044F \u0432 1, \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0441\u043F\u0440\u0435\u0434\u0435\u043B\u044F\u044E\u0442\u0441\u044F \u043F\u043E \u0447\u0430\u0441\u0442\u043E\u0442\u0435, \u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u0432\u044B\u0432\u043E\u0434\u0438\u0442\u0441\u044F \u0438\u0437 \u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0433\u043E \u0447\u0438\u0441\u043B\u0430",
+      "joint.semi": "\u0417\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u0446\u0432\u0435\u0442\u0430",
+      "joint.semi.title": "\u0421\u043B\u043E\u0442\u044B \u0434\u043B\u044F 8 &lt; Alpha &lt; 255; \u043D\u0435\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u0437\u0430\u043D\u0438\u043C\u0430\u044E\u0442 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435, \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E max(0, floor(log2(N/8))): 0 \u043F\u0440\u0438 N&lt;16, 1 \u043F\u0440\u0438 16\u201331, 2 \u043F\u0440\u0438 32\u201363, 3 \u043F\u0440\u0438 64\u2013127, 5 \u0441 256. \u041C\u043E\u0436\u043D\u043E \u0437\u0430\u0434\u0430\u0442\u044C \u0432\u0440\u0443\u0447\u043D\u0443\u044E; \u043E\u0442\u043A\u043B\u044E\u0447\u0430\u0435\u0442\u0441\u044F \u0438 \u0440\u0430\u0432\u043D\u043E 0 \u0431\u0435\u0437 \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439; \u0443\u043C\u0435\u043D\u044C\u0448\u0430\u0435\u0442\u0441\u044F \u043F\u0440\u0438 \u043C\u0430\u043B\u043E\u043C N; \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0438\u0441\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u043C \u0447\u0438\u0441\u043B\u043E\u043C \u043F\u043E\u0441\u043B\u0435 \u0432\u044B\u0431\u043E\u0440\u0430",
+      "joint.method.title": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0435 \u043C\u0435\u0442\u043E\u0434\u044B \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442 \u043F\u043E \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044E \u0438 \u0441\u043C\u044B\u0441\u043B\u0443 \u0441 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u044B\u043C\u0438 \u043F\u0430\u043B\u0438\u0442\u0440\u0430\u043C\u0438; \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0430\u043B\u0433\u043E\u0440\u0438\u0442\u043C \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442 3 \u043F\u043E\u0442\u043E\u043A\u0430, perceptual-\u043E\u0431\u044A\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435, \u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 \u043A\u043E\u043D\u0442\u0443\u0440\u043E\u0432 \u0438 \u0440\u0435\u0430\u043B\u044C\u043D\u0443\u044E \u0433\u0438\u0441\u0442\u043E\u0433\u0440\u0430\u043C\u043C\u0443 alpha",
+      "joint.hint": "\u0420\u0430\u0437\u0434\u0435\u043B\u0435\u043D\u0438\u0435 \u043F\u043E alpha \u043D\u0430 3 \u043A\u043B\u0430\u0441\u0441\u0430: \u043F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E/\u043F\u043E\u0447\u0442\u0438 \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u044E\u0442\u0441\u044F \u0432 1 \u0437\u0430\u043F\u0438\u0441\u044C, \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 <code>8 &lt; Alpha &lt; 255</code> \u0437\u0430\u043D\u0438\u043C\u0430\u044E\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043B\u043E\u0442\u044B \xAB\u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445\xBB, \u043D\u0435\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u2014 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435, \u043A\u043B\u0430\u0441\u0441\u044B \u043D\u0435 \u043A\u043E\u043D\u043A\u0443\u0440\u0438\u0440\u0443\u044E\u0442. \xAB\u0412\u044B\u0431\u043E\u0440 \u043F\u0430\u043B\u0438\u0442\u0440\u044B\xBB \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E \u2014 \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0430\u043B\u0433\u043E\u0440\u0438\u0442\u043C (\u0440\u0435\u0430\u043B\u044C\u043D\u0430\u044F \u0433\u0438\u0441\u0442\u043E\u0433\u0440\u0430\u043C\u043C\u0430 alpha + \u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 \u043A\u043E\u043D\u0442\u0443\u0440\u043E\u0432 + 3-\u0443\u0440\u043E\u0432\u043D\u0435\u0432\u0430\u044F \u0434\u0435\u0434\u0443\u043F\u043B\u0438\u043A\u0430\u0446\u0438\u044F); Adaptive / Selective / Perceptual / Dither \u2014 \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0435 \u043C\u0435\u0442\u043E\u0434\u044B, \u0430\u043D\u0430\u043B\u043E\u0433\u0438\u0447\u043D\u044B\u0435 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u044B\u043C \u043F\u0430\u043B\u0438\u0442\u0440\u0430\u043C, \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0449\u0438\u0435 3 \u043F\u043E\u0442\u043E\u043A\u0430, \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u043F\u043E\u0445\u043E\u0436\u0438\u0445 \u0438 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u043F\u043E \u0431\u043B\u0438\u0437\u043E\u0441\u0442\u0438 \u041C\u043E\u0440\u0442\u043E\u043D\u0430, Dither \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0435\u0442 \u0434\u0438\u0437\u0435\u0440\u0438\u043D\u0433 \u0424\u043B\u043E\u0439\u0434\u0430 \u2014 \u0428\u0442\u0435\u0439\u043D\u0431\u0435\u0440\u0433\u0430. \u0427\u0438\u0441\u043B\u043E \u0440\u0435\u0437\u0435\u0440\u0432\u0430 \u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E <code>max(0, floor(log2(N/8)))</code> (0 \u043F\u0440\u0438 N&lt;16, 1 \u043F\u0440\u0438 16\u201331, 2 \u043F\u0440\u0438 32\u201363, 3 \u043F\u0440\u0438 64\u2013127, 5 \u0441 256), \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043F\u0440\u0438 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0438 N (\u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F \u043F\u0440\u0438 \u0440\u0443\u0447\u043D\u043E\u0439 \u043F\u0440\u0430\u0432\u043A\u0435); \u0431\u0435\u0437 \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439 (alpha \u0432\u0441\u044F 255) \u043F\u043E\u043B\u0435 \u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0441\u044F 0 \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0430\u0435\u0442\u0441\u044F, \u043F\u043E\u0441\u043B\u0435 \u0432\u044B\u0431\u043E\u0440\u0430 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0438\u0441\u044B\u0432\u0430\u0435\u0442\u0441\u044F **\u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u043C** \u0447\u0438\u0441\u043B\u043E\u043C \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445 \u0437\u0430\u043F\u0438\u0441\u0435\u0439 (\u0437\u0430\u043F\u0440\u043E\u0441 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u043D\u0435\u0434\u043E\u0441\u0442\u0438\u0436\u0438\u043C \u043F\u0440\u0438 \u043C\u0430\u043B\u043E\u043C N \u0438\u043B\u0438 \u043C\u043E\u043D\u043E\u0445rome). \u0421\u0442\u0440\u043E\u043A\u0430 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u0447\u0438\u0441\u043B\u043E \u0438 \u0433\u043B\u0443\u0431\u0438\u043D\u0443 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 \u043F\u043E <code>ceil(log2 \u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u0447\u0438\u0441\u043B\u043E)</code>. \u041C\u0435\u043D\u044C\u0448\u0435 N \u2014 \u043C\u0435\u043D\u044C\u0448\u0435 \u0444\u0430\u0439\u043B, \u043D\u043E \u0431\u043E\u043B\u044C\u0448\u0435 \u043E\u0448\u0438\u0431\u043A\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u044F\u0447\u0435\u0439\u043A\u0443, \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C RGBA-\u0432\u044B\u0431\u043E\u0440 \u0438 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C RGB \u0438 Alpha. \u0421\u043D\u044F\u0442\u0438\u0435 \u0444\u043B\u0430\u0433\u0430 \u043E\u0442\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u044D\u0442\u0443 \u0433\u0440\u0443\u043F\u043F\u0443 \u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442 \u0433\u0440\u0443\u043F\u043F\u044B RGB / Alpha.",
+      "bottom.hint": "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u0433\u043B\u0443\u0431\u0438\u043D\u044B, \u0441\u0445\u0435\u043C\u044B \u0438\u043B\u0438 \u043C\u0435\u0442\u043E\u0434\u0430 \u043F\u0430\u043B\u0438\u0442\u0440\u044B \u0441\u0440\u0430\u0437\u0443 \u043F\u0435\u0440\u0435\u043A\u043E\u0434\u0438\u0440\u0443\u0435\u0442 \u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442 \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440, \u043E\u0446\u0435\u043D\u043A\u0430 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 \u043D\u0438\u043C. \xAB\u0410\u0432\u0442\u043E VADG (\u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430)\xBB \u043D\u0435 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u043E\u0432, \u0441\u043E\u0437\u0434\u0430\u0451\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0438 \u043D\u0435 \u0441\u043A\u0430\u0447\u0438\u0432\u0430\u0435\u0442; \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435, \u0437\u0430\u0442\u0435\u043C \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0421\u043A\u0430\u0447\u0430\u0442\u044C .vadg\xBB. \u0414\u043B\u044F \u0440\u0430\u0437\u043C\u0435\u0440\u0430 \u0432\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 S8 (\u0431\u0438\u0442\u043E\u0432\u044B\u0435 \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u0438 \u0441 \u043A\u043E\u043D\u0442\u0435\u043A\u0441\u0442\u043E\u043C) \u2014 \u0434\u043B\u044F \u0441\u043B\u043E\u044F alpha INDEXED, \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0433\u043E \u0441\u043B\u043E\u044F RGB-\u0438\u043D\u0434\u0435\u043A\u0441\u043E\u0432 \u0438 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u0433\u043E \u0446\u0432\u0435\u0442\u043E\u0432\u043E\u0433\u043E \u0441\u043B\u043E\u044F RGBA. \u0411\u043E\u043B\u044C\u0448\u0438\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0443\u043C\u0435\u043D\u044C\u0448\u0430\u044E\u0442\u0441\u044F \u0434\u043E 2048 px.",
+      "footer": "\u0414\u043B\u044F \u043F\u043E\u043A\u0430\u0437\u0430 VADG \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E <code>VADG.render('#view', './image.vadg')</code>; \u0434\u043B\u044F \u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u044F \u2014 <code>VADGEncoder.imageToVadg(file)</code>. \u041F\u043E\u0434\u0440\u043E\u0431\u043D\u043E\u0441\u0442\u0438 \u0432 <code>README.md</code>.",
+      "dialog.title": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C \u043F\u0430\u043B\u0438\u0442\u0440\u044B",
+      "dialog.preview": "\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440",
+      "dialog.ok": "\u041E\u041A",
+      "dialog.cancel": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "dlg.joint": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C RGBA {n} (bit5)",
+      "dlg.color": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C RGB {n}",
+      "dlg.alpha": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0435\u0440\u0443\u044E \u0437\u0430\u043F\u0438\u0441\u044C Alpha {n}",
+      "dlg.editing-joint": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 RGBA {n}: RGB \u0438 Alpha \u044D\u0442\u043E\u0439 \u0437\u0430\u043F\u0438\u0441\u0438 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u2026",
+      "dlg.editing": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 \u043F\u0430\u043B\u0438\u0442\u0440\u044B {n}\u2026",
+      "status.reading": "\u0427\u0442\u0435\u043D\u0438\u0435 {name} \u2026",
+      "status.loaded-vadg": "VADG \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D; \u043C\u043E\u0436\u043D\u043E \u043F\u0435\u0440\u0435\u043A\u043E\u0434\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0438\u043B\u0438 \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C PNG",
+      "status.img-loaded": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E, \u043C\u0435\u043D\u044F\u0439\u0442\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u0434\u043B\u044F \u043C\u0433\u043D\u043E\u0432\u0435\u043D\u043D\u043E\u0433\u043E \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430",
+      "status.read-fail": "\u041E\u0448\u0438\u0431\u043A\u0430 \u0447\u0442\u0435\u043D\u0438\u044F: {msg}",
+      "status.quality-hint-load": "\u041D\u0435\u0442 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0445 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439 \u0434\u043B\u044F \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043D\u043E\u0433\u043E .vadg",
+      "status.quality-hint-gen": "\u041E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u044F \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430 VADG",
+      "status.size-limit": " (\u0443\u043C\u0435\u043D\u044C\u0448\u0435\u043D\u043E \u0434\u043E 2048 px)",
+      "info.size": "\u0420\u0430\u0437\u043C\u0435\u0440: {w} \xD7 {h}",
+      "info.colors": "\u0420\u0430\u0437\u043B\u0438\u0447\u043D\u044B\u0445 \u0446\u0432\u0435\u0442\u043E\u0432: {n}",
+      "info.colors-over": "\u0431\u043E\u043B\u0435\u0435 256",
+      "info.tip": "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u043E\u0432 \u0441\u043F\u0440\u0430\u0432\u0430 \u0441\u0440\u0430\u0437\u0443 \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442 \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440; \u0442\u0430\u043A\u0436\u0435 \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u0436\u0430\u0442\u044C \xAB\u041F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u0442\u044C \u0432 VADG\xBB.",
+      "status.encoding": "\u041F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u0435 \u0433\u043E\u0442\u043E\u0432\u043E: {size}, \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E {q}",
+      "status.encode-fail": "\u041E\u0448\u0438\u0431\u043A\u0430 \u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u044F: {msg}",
+      "status.auto-running": "\u0410\u0432\u0442\u043E\u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u0435 \u0432 VADG (\u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430)\u2026",
+      "info.auto-title": "[\u0410\u0432\u0442\u043E VADG \xB7 \u043F\u0440\u0438\u043E\u0440\u0438\u0442\u0435\u0442 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430]",
+      "info.auto-palette": "\u041F\u0430\u043B\u0438\u0442\u0440\u0430: {type}{joint}",
+      "info.auto-joint": " \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F RGBA (bit5)",
+      "info.auto-dual": " RGB \u0432 \u0434\u0432\u0430 \u0441\u043B\u043E\u044F",
+      "info.auto-search": "\u041F\u043E\u0438\u0441\u043A: N={n} (\u043F\u043E\u0440\u043E\u0433 \u0434\u043E\u043C\u0438\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F {floor}), \u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u043E \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445 {semi}{actual}",
+      "info.auto-search-actual": " (\u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438 {n})",
+      "info.auto-quality": "\u0426\u0435\u043B\u044C \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430: {pct}% (\u043E\u0446\u0435\u043D\u043A\u0430 {q} \u043F\u0440\u0438 \u0432\u044B\u0431\u043E\u0440\u0435)",
+      "info.auto-scheme": "\u0421\u0445\u0435\u043C\u0430: {scheme} (\u0441\u0440\u0430\u0432\u043D\u0435\u043D\u043E \u043A\u0430\u043D\u0434\u0438\u0434\u0430\u0442\u043E\u0432: {n}{trunc})",
+      "info.auto-trunc": ", \u0431\u044E\u0434\u0436\u0435\u0442 \u043F\u043E\u0438\u0441\u043A\u0430 \u0438\u0441\u0447\u0435\u0440\u043F\u0430\u043D",
+      "info.auto-result": "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442: {size}; \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0441\u043E\u0437\u0434\u0430\u043D, \u043D\u0435 \u0441\u043A\u0430\u0447\u0430\u043D",
+      "status.auto-done": "\u0410\u0432\u0442\u043E\u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u0435 \u0433\u043E\u0442\u043E\u0432\u043E: \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u043E {q} / \u0446\u0435\u043B\u044C {target}, {size} (\u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440, \u043D\u0435 \u0441\u043A\u0430\u0447\u0430\u043D\u043E)",
+      "status.auto-fail": "\u041E\u0448\u0438\u0431\u043A\u0430 \u0430\u0432\u0442\u043E\u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u044F: {msg}",
+      "sample.builtin": "builtin_sample.vadg (\u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0439 \u043F\u0440\u0438\u043C\u0435\u0440)",
+      "status.sample-loaded": "\u0412\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u0439 \u043F\u0440\u0438\u043C\u0435\u0440 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D",
+      "status.load-fail": "\u041E\u0448\u0438\u0431\u043A\u0430 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0438: {msg}",
+      "status.downloaded": "\u0421\u043A\u0430\u0447\u0430\u043D\u043E {name}",
+      "status.png-exported": "PNG \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D",
+      "status.png-fail": "\u041E\u0448\u0438\u0431\u043A\u0430 \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0430 PNG: {msg}",
+      "status.palette-cancel": "\u041F\u0440\u0430\u0432\u043A\u0430 \u043E\u0442\u043C\u0435\u043D\u0435\u043D\u0430, \u043F\u0430\u043B\u0438\u0442\u0440\u0430 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0430",
+      "status.palette-joint": "\u0417\u0430\u043F\u0438\u0441\u044C RGBA {n} \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0430 (Alpha={a}), \u043F\u0435\u0440\u0435\u043A\u043E\u0434\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u2026",
+      "status.palette-color": "\u0417\u0430\u043F\u0438\u0441\u044C \u043F\u0430\u043B\u0438\u0442\u0440\u044B {n} \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0430, \u043F\u0435\u0440\u0435\u043A\u043E\u0434\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u2026",
+      "status.palette-alpha": "\u0417\u0430\u043F\u0438\u0441\u044C \u043F\u0430\u043B\u0438\u0442\u0440\u044B Alpha {n} \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0430, \u043F\u0435\u0440\u0435\u043A\u043E\u0434\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\u2026",
+      "status.palette-ok": "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u044B\u0431\u043E\u0440\u043A\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u044B",
+      "bit.color": "{d} \u0431\u0438\u0442 ({n} \u0446\u0432\u0435\u0442\u043E\u0432)",
+      "bit.per-channel": "{d} \u0431\u0438\u0442 ({n} \u0443\u0440\u043E\u0432\u043D\u0435\u0439/\u043A\u0430\u043D\u0430\u043B)",
+      "bit.alpha": "{d} \u0431\u0438\u0442 ({n} \u0443\u0440\u043E\u0432\u043D\u0435\u0439)",
+      "bit.per-pixel": "{d} \u0431\u0438\u0442 ({n} \u0443\u0440\u043E\u0432\u043D\u0435\u0439/\u043F\u0438\u043A\u0441\u0435\u043B\u044C)",
+      "info.file": "\u0424\u0430\u0439\u043B: {label}",
+      "info.model": "\u041C\u043E\u0434\u0435\u043B\u044C: {model}",
+      "info.model-direct": "\u043D\u0435\u0438\u043D\u0434\u0435\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F",
+      "info.palette": "\u041F\u0430\u043B\u0438\u0442\u0440\u0430: {p}",
+      "info.palette-joint": "\u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F RGBA (bit5)",
+      "info.palette-dual": "\u0434\u0432\u0435 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u044B\u0435",
+      "info.depth": "\u0413\u043B\u0443\u0431\u0438\u043D\u0430: \u0446\u0432\u0435\u0442 {c} \u0431\u0438\u0442 / alpha {a} \u0431\u0438\u0442",
+      "info.scheme": "\u0421\u0445\u0435\u043C\u0430: {c} / {a}",
+      "info.format": "\u0424\u043E\u0440\u043C\u0430\u0442: {c} / {a}",
+      "info.bytes": "\u0420\u0430\u0437\u043C\u0435\u0440: {size}",
+      "info.lossy": "\u0421 Lossy: \u0446\u0432\u0435\u0442 {c} / alpha {a}",
+      "yes": "\u0434\u0430",
+      "no": "\u043D\u0435\u0442",
+      "info.ratio": "\u041E\u0442\u043D\u043E\u0441\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0430: {pct}% (\u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A {size})",
+      "info.warn": "\u041F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0435\u043D\u0438\u0435: {msg}",
+      "scheme.s0-short": "S0 \u043D\u0435\u0442",
+      "scheme.s8-short": "S8 \u0431\u0438\u0442\u043E\u0432\u044B\u0435 \u043F\u043B\u043E\u0441\u043A\u043E\u0441\u0442\u0438",
+      "status.alpha-requant": "\u041F\u0435\u0440\u0435\u043A\u0432\u0430\u043D\u0442\u043E\u0432\u0430\u043D\u043E \u043F\u043E Alpha {label}: \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0430\u043B\u0438\u0442\u0440\u0430 {levels} \u0443\u0440\u043E\u0432\u043D\u0435\u0439 \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u043E\u0441\u0442\u0438 / {n} \u0437\u0430\u043F\u0438\u0441\u0435\u0439 (\u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u0438\u043D\u0434\u0435\u043A\u0441\u0430 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 {d} \u0431\u0438\u0442)",
+      "status.alpha-cap": "{v} \u0431\u0438\u0442 (\u043F\u0440\u0435\u0434\u0435\u043B {n} \u0443\u0440\u043E\u0432\u043D\u0435\u0439)",
+      "status.depth-requant": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0430\u043B\u0438\u0442\u0440\u0430 \u043F\u0435\u0440\u0435\u043A\u0432\u0430\u043D\u0442\u043E\u0432\u0430\u043D\u0430 \u0438\u0437 \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u0445 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439 \u043F\u0440\u0438 {d} \u0431\u0438\u0442: {n} \u0437\u0430\u043F\u0438\u0441\u0435\u0439 (\u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u0438\u043D\u0434\u0435\u043A\u0441\u0430 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 {fd} \u0431\u0438\u0442)",
+      "status.joint-cap": "\u043F\u0440\u0435\u0434\u0435\u043B {v} \u0437\u0430\u043F\u0438\u0441\u0435\u0439",
+      "status.joint-reserve": "\u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C {v} \u043F\u043E\u043B\u0443\u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0445 \u0437\u0430\u043F\u0438\u0441\u0435\u0439",
+      "status.joint-recolor": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0430\u043B\u0438\u0442\u0440\u0430 \u0432\u044B\u0431\u0440\u0430\u043D\u0430 \u0437\u0430\u043D\u043E\u0432\u043E \u043F\u043E {label}: {n} \u0437\u0430\u043F\u0438\u0441\u0435\u0439 / {levels} \u0443\u0440\u043E\u0432\u043D\u0435\u0439 alpha (\u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u0438\u043D\u0434\u0435\u043A\u0441\u0430 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430 {d} \u0431\u0438\u0442)",
+      "status.switch-joint": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u043D\u0430 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0443\u044E \u043F\u0430\u043B\u0438\u0442\u0440\u0443 RGBA: \u0433\u0440\u0443\u043F\u043F\u044B RGB / Alpha \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u044B, \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0430",
+      "status.switch-dual": "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u043D\u0430 \u043D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u044B\u0435 \u043F\u0430\u043B\u0438\u0442\u0440\u044B: \u0433\u0440\u0443\u043F\u043F\u044B RGB / Alpha \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u044B, \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0430",
+      "status.joint-method": "\u0421\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0430\u043B\u0438\u0442\u0440\u0430 \u0432\u044B\u0431\u0440\u0430\u043D\u0430 \u0437\u0430\u043D\u043E\u0432\u043E \u043F\u043E \xAB{label}\xBB",
+      "status.init": "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 .vadg \u0434\u043B\u044F \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0430 \u0438\u043B\u0438 PNG / JPEG / WebP \u0438 \u0434\u0440\u0443\u0433\u0438\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u043F\u0440\u0435\u043E\u0431\u0440\u0430\u0437\u043E\u0432\u0430\u043D\u0438\u044F \u0432 .vadg"
+    },
+    es: {
+      "title": "Visor / Conversor VADG",
+      "subtitle": "JavaScript puro, sin servidor: abra un .vadg para verlo o convierta PNG / JPEG / WebP y otras im\xE1genes a .vadg para descargar.",
+      "lang.label": "Idioma",
+      "file.button": "Elegir archivo (.vadg o imagen)",
+      "sample": "Cargar ejemplo integrado",
+      "encode": "Transcodificar a VADG",
+      "encode-auto": "VADG auto (calidad primero)",
+      "encode-auto.title": "Sin par\xE1metros: elige la paleta conjunta seg\xFAn el objetivo de calidad; solo vista previa, sin descarga",
+      "save-vadg": "Descargar .vadg",
+      "download": "Exportar PNG",
+      "vadg-size": "VADG: {s}",
+      "dropzone": "Tambi\xE9n puede arrastrar un .vadg o cualquier imagen com\xFAn aqu\xED",
+      "info.legend": "Vista previa e informaci\xF3n del archivo",
+      "source.empty": "A\xFAn no se ha cargado ning\xFAn archivo.",
+      "quality.title": "Fidelidad perceptiva por diferencia de color CIE Lab: las zonas mal reconstruidas bajan mucho la puntuaci\xF3n",
+      "quality.score": "Puntuaci\xF3n de calidad: \u2014",
+      "quality.value": "Puntuaci\xF3n de calidad: {score} / {percent}%{goal}",
+      "quality.goal": " (objetivo {p}%)",
+      "info.empty": "A\xFAn no se ha cargado ninguna imagen.",
+      "enc.params": "Par\xE1metros de codificaci\xF3n",
+      "color-model": "Modelo de color",
+      "model.indexed": "Paleta INDEXED (\xFAnico modo admitido)",
+      "model.direct": "Modo no indexado (transcodificaci\xF3n no implementada, no disponible)",
+      "model.hint": "La transcodificaci\xF3n siempre usa una paleta INDEXED; la compresi\xF3n no indexada no est\xE1 implementada, por lo que este desplegable est\xE1 desactivado. La profundidad es el ancho del \xEDndice de paleta.",
+      "has-alpha": "Incluir Alpha (flags bit1)",
+      "joint-palette": "Paleta RGBA conjunta (flags bit5, solo INDEXED)",
+      "joint.flaghint": "El modo conjunto fusiona (RGB, Alpha) en una paleta RGBA; al marcarlo, los grupos RGB / Alpha se desactivan y se activa el grupo conjunto inferior.",
+      "rgb.legend": "Capa RGB (profundidad \xB7 esquema \xB7 paleta)",
+      "color-depth": "Profundidad de color",
+      "color-depth.indexed": "Profundidad de color (\xEDndice)",
+      "color-depth.direct": "Profundidad de color (por canal)",
+      "alpha-depth-label": "Profundidad Alpha",
+      "scheme": "Esquema de compresi\xF3n",
+      "scheme.auto": "Auto (recomendado)",
+      "scheme.auto-joint": "Auto (S8 recomendado)",
+      "scheme.s0": "S0 sin compresi\xF3n",
+      "scheme.s8": "S8 planos de bits contextuales",
+      "scheme.s8-rec": "S8 planos de bits contextuales (recomendado)",
+      "palette.method": "Selecci\xF3n de paleta",
+      "method.adaptive": "Adaptive (corte mediano)",
+      "method.adaptive-gray": "Adaptive (rampa de gris)",
+      "method.selective": "Selective (frecuencia primero)",
+      "method.perceptual": "Perceptual (ponderado)",
+      "method.dither": "Dither (adaptativo + tramado)",
+      "method.current": "Algoritmo actual (3 v\xEDas \xB7 selecci\xF3n fina)",
+      "palette.preview": "Vista previa de paleta",
+      "palette.colors-suffix": "colores (similares juntos)",
+      "palette.levels-suffix": "niveles (negro \u2192 blanco en gris)",
+      "palette.joint-pre": "\xB7",
+      "palette.joint-suffix": "entradas reales (N es el l\xEDmite, tablero = transparente)",
+      "palette.colors": "{n} colores (similares juntos)",
+      "palette.levels": "{n} niveles (negro \u2192 blanco en gris)",
+      "palette.joint-title": "Vista previa de paleta RGBA",
+      "palette.joint-note": " \xB7 {n} entradas reales (N es el l\xEDmite, tablero = transparente)",
+      "semi.legend": " \xB7 marco rojo = entrada semitransparente (8 &lt; Alpha &lt; 255)",
+      "rgb.hint": "En INDEXED, extrae la paleta RGB por el m\xE9todo elegido (Adaptive / corte mediano por defecto) y ordena por proximidad espacial para mejorar la compresi\xF3n; haga clic en una celda para abrir el selector de color, los cambios recodifican y actualizan la vista previa autom\xE1ticamente. Los esquemas son S0 o S8; S8 comprime la matriz de \xEDndices con planos de bits contextuales. Cambiar la profundidad de color recuantifica la paleta desde los p\xEDxeles originales; las im\xE1genes con pocos colores (como los iconos UI) pueden mantener el n\xFAmero de entradas. Al marcar la paleta conjunta este grupo se desactiva y las entradas RGBA se ajustan en el grupo \xABPaleta RGBA conjunta\xBB inferior. En modo no indexado la profundidad son bits por canal (1\u201316) y no se necesita paleta.",
+      "alpha.legend": "Capa Alpha (profundidad \xB7 esquema \xB7 paleta)",
+      "alpha.hint": "Desmarcar \xABIncluir Alpha\xBB arriba elimina por completo la capa alpha (sin paleta, sin bloque comprimido) y reduce el tama\xF1o. Al marcar la paleta conjunta este grupo se desactiva: alpha no es una capa separada, la transparencia vive en el canal A de cada entrada RGBA conjunta inferior, y el n\xFAmero de semitransparentes reservadas se ajusta en el grupo conjunto. En modo independiente la profundidad da el l\xEDmite superior de niveles <code>2^d</code>, y la selecci\xF3n de paleta decide qu\xE9 niveles se eligen; haga clic en una celda de la paleta alpha para editar su nivel de gris, lo que recodifica y actualiza autom\xE1ticamente.",
+      "joint.legend": "Paleta RGBA conjunta (bit5)",
+      "joint.max": "L\xEDmite de colores de la paleta conjunta (N)",
+      "joint.max.title": "N\xFAmero m\xE1ximo de entradas de la paleta RGBA conjunta; todo transparente se fusiona en 1, el resto se asigna por frecuencia, profundidad derivada del n\xFAmero real",
+      "joint.semi": "Colores semitransparentes reservados",
+      "joint.semi.title": "Ranuras reservadas para 8 &lt; Alpha &lt; 255; los opacos toman el resto, valor por defecto max(0, floor(log2(N/8))): 0 si N&lt;16, 1 para 16\u201331, 2 para 32\u201363, 3 para 64\u2013127, 5 desde 256. Se puede modificar; desactivado y 0 sin p\xEDxeles semitransparentes; se reduce autom\xE1ticamente con N peque\xF1o; se reescribe al n\xFAmero real tras la selecci\xF3n",
+      "joint.method.title": "Los m\xE9todos est\xE1ndar tienen los mismos nombres y significado que las paletas independientes; el algoritmo actual conserva separaci\xF3n en 3 v\xEDas, fusi\xF3n perceptiva, prioridad de contornos y el histograma alpha real",
+      "joint.hint": "Separaci\xF3n por alpha en 3 clases: transparente/casi transparente se fusiona en 1 entrada, los semitransparentes <code>8 &lt; Alpha &lt; 255</code> ocupan exclusivamente las ranuras de \xABsemitransparentes reservadas\xBB, los opacos toman el resto \u2014 las clases no compiten. \xABSelecci\xF3n de paleta\xBB usa por defecto el algoritmo actual (histograma alpha real + prioridad de contornos + deduplicaci\xF3n de 3 niveles); Adaptive / Selective / Perceptual / Dither son m\xE9todos est\xE1ndar sin\xF3nimos de las paletas independientes, que siguen respetando la separaci\xF3n en 3 v\xEDas, la fusi\xF3n de colores similares y el orden de proximidad de Morton, con Dither a\xF1adiendo difusi\xF3n de error Floyd\u2013Steinberg. El n\xFAmero reservado por defecto es <code>max(0, floor(log2(N/8)))</code> (0 si N&lt;16, 1 para 16\u201331, 2 para 32\u201363, 3 para 64\u2013127, 5 desde 256), se actualiza al cambiar N (se conserva si se edit\xF3 a mano); sin p\xEDxeles semitransparentes (alpha todo 255) se pone a 0 y se desactiva, y tras la selecci\xF3n el campo se reescribe con el n\xFAmero **real** de entradas semitransparentes (la petici\xF3n puede ser inalcanzable con N peque\xF1o o imagen monocroma). La barra de estado informa del n\xFAmero real y de la profundidad de cabecera derivada por <code>ceil(log2 n\xFAmero real)</code>. Menor N significa archivo m\xE1s peque\xF1o pero m\xE1s error. Haga clic en una celda para abrir el selector RGBA y editar cada RGB y Alpha. Desmarcar la casilla desactiva este grupo y restaura los grupos RGB / Alpha.",
+      "bottom.hint": "Cambiar profundidad, esquema o m\xE9todo de paleta recodifica y actualiza la vista previa al instante, y la puntuaci\xF3n de calidad se actualiza con ella. \xABVADG auto (calidad primero)\xBB no necesita par\xE1metros, solo genera una vista previa y no descarga; confirme y luego haga clic en \xABDescargar .vadg\xBB. Para tama\xF1o elija S8 (planos de bits contextuales), aplicable a la capa alpha INDEXED, a la capa de \xEDndices RGB independiente y a la capa de color RGBA conjunta. Las im\xE1genes grandes se reducen a 2048 px.",
+      "footer": "Para mostrar VADG en una p\xE1gina basta <code>VADG.render('#view', './image.vadg')</code>; para transcodificar, <code>VADGEncoder.imageToVadg(file)</code>. Consulte <code>README.md</code> para m\xE1s detalles.",
+      "dialog.title": "Editar entrada de paleta",
+      "dialog.preview": "Vista previa",
+      "dialog.ok": "Aceptar",
+      "dialog.cancel": "Cancelar",
+      "dlg.joint": "Editar entrada RGBA conjunta {n} (bit5)",
+      "dlg.color": "Editar entrada RGB {n}",
+      "dlg.alpha": "Editar entrada gris Alpha {n}",
+      "dlg.editing-joint": "Editando entrada RGBA conjunta {n}: RGB y Alpha de esta entrada por separado\u2026",
+      "dlg.editing": "Editando entrada de paleta {n}\u2026",
+      "status.reading": "Leyendo {name} \u2026",
+      "status.loaded-vadg": "VADG cargado; puede recodificar o exportar PNG",
+      "status.img-loaded": "Imagen cargada, ajuste los par\xE1metros para una vista previa instant\xE1nea",
+      "status.read-fail": "Error de lectura: {msg}",
+      "status.quality-hint-load": "No hay p\xEDxeles originales para comparar un .vadg cargado",
+      "status.quality-hint-gen": "La puntuaci\xF3n aparece tras generar una vista previa VADG",
+      "status.size-limit": " (reducido a 2048 px)",
+      "info.size": "Tama\xF1o: {w} \xD7 {h}",
+      "info.colors": "Colores distintos: {n}",
+      "info.colors-over": "m\xE1s de 256",
+      "info.tip": "Ajustar los par\xE1metros a la derecha actualiza la vista previa; tambi\xE9n puede hacer clic en \xABTranscodificar a VADG\xBB.",
+      "status.encoding": "Transcodificaci\xF3n completa: {size}, calidad {q}",
+      "status.encode-fail": "Error de transcodificaci\xF3n: {msg}",
+      "status.auto-running": "Transcodificando a VADG autom\xE1ticamente (calidad primero)\u2026",
+      "info.auto-title": "[VADG auto \xB7 calidad primero]",
+      "info.auto-palette": "Paleta: {type}{joint}",
+      "info.auto-joint": " RGBA conjunta (bit5)",
+      "info.auto-dual": " RGB de dos capas",
+      "info.auto-search": "B\xFAsqueda: N={n} (m\xEDnimo dominante {floor}), {semi} ranuras semitransparentes reservadas{actual}",
+      "info.auto-search-actual": " ({n} reales)",
+      "info.auto-quality": "Objetivo de calidad: {pct}% (estimado {q} al elegir)",
+      "info.auto-scheme": "Esquema: {scheme} ({n} candidatos comparados{trunc})",
+      "info.auto-trunc": ", presupuesto de b\xFAsqueda agotado",
+      "info.auto-result": "Resultado: {size}; vista previa generada, no descargado",
+      "status.auto-done": "Transcodificaci\xF3n autom\xE1tica completa: calidad medida {q} / objetivo {target}, {size} (solo vista previa, no descargado)",
+      "status.auto-fail": "Error de transcodificaci\xF3n autom\xE1tica: {msg}",
+      "sample.builtin": "builtin_sample.vadg (ejemplo integrado)",
+      "status.sample-loaded": "Ejemplo integrado cargado",
+      "status.load-fail": "Error de carga: {msg}",
+      "status.downloaded": "Descargado {name}",
+      "status.png-exported": "PNG exportado",
+      "status.png-fail": "Error de exportaci\xF3n PNG: {msg}",
+      "status.palette-cancel": "Edici\xF3n cancelada, paleta restaurada",
+      "status.palette-joint": "Entrada RGBA conjunta {n} modificada (Alpha={a}), recodificando\u2026",
+      "status.palette-color": "Entrada de paleta {n} modificada, recodificando\u2026",
+      "status.palette-alpha": "Entrada de paleta Alpha {n} modificada, recodificando\u2026",
+      "status.palette-ok": "Cambios del selector aplicados",
+      "bit.color": "{d} bit ({n} colores)",
+      "bit.per-channel": "{d} bit ({n} niveles/canal)",
+      "bit.alpha": "{d} bit ({n} niveles)",
+      "bit.per-pixel": "{d} bit ({n} niveles/p\xEDxel)",
+      "info.file": "Archivo: {label}",
+      "info.model": "Modelo: {model}",
+      "info.model-direct": "no indexado",
+      "info.palette": "Paleta: {p}",
+      "info.palette-joint": "RGBA conjunta (bit5)",
+      "info.palette-dual": "dos independientes",
+      "info.depth": "Profundidad: color {c} bit / alpha {a} bit",
+      "info.scheme": "Esquema: {c} / {a}",
+      "info.format": "Formato: {c} / {a}",
+      "info.bytes": "Tama\xF1o: {size}",
+      "info.lossy": "Con p\xE9rdida: color {c} / alpha {a}",
+      "yes": "s\xED",
+      "no": "no",
+      "info.ratio": "Respecto a la fuente: {pct}% (fuente {size})",
+      "info.warn": "Advertencia: {msg}",
+      "scheme.s0-short": "S0 ninguno",
+      "scheme.s8-short": "S8 planos de bits",
+      "status.alpha-requant": "Recuantificado por Alpha {label}: paleta conjunta {levels} niveles de transparencia / {n} entradas (profundidad de \xEDndice de cabecera {d} bit)",
+      "status.alpha-cap": "{v} bit (l\xEDmite {n} niveles)",
+      "status.depth-requant": "Paleta conjunta recuantificada desde los p\xEDxeles originales a {d} bit: {n} entradas (profundidad de \xEDndice de cabecera {fd} bit)",
+      "status.joint-cap": "l\xEDmite {v} entradas",
+      "status.joint-reserve": "reservar {v} entradas semitransparentes",
+      "status.joint-recolor": "Paleta conjunta reseleccionada por {label}: {n} entradas / {levels} niveles alpha (profundidad de \xEDndice de cabecera {d} bit)",
+      "status.switch-joint": "Cambiado a paleta RGBA conjunta: grupos RGB / Alpha desactivados, grupo conjunto activado",
+      "status.switch-dual": "Cambiado a paletas independientes: grupos RGB / Alpha restaurados, grupo conjunto desactivado",
+      "status.joint-method": "Paleta conjunta reseleccionada por \xAB{label}\xBB",
+      "status.init": "Abra un .vadg para verlo, o abra PNG / JPEG / WebP y otras im\xE1genes para transcodificar a .vadg"
+    },
+    ar: {
+      "title": "\u0639\u0627\u0631\u0636 / \u0645\u062D\u0648\u0651\u0644 VADG",
+      "subtitle": "JavaScript \u062E\u0627\u0644\u0635\u060C \u0628\u0644\u0627 \u062E\u0627\u062F\u0645: \u0627\u0641\u062A\u062D \u0645\u0644\u0641 .vadg \u0644\u0639\u0631\u0636\u0647\u060C \u0623\u0648 \u062D\u0648\u0651\u0644 \u0635\u0648\u0631 PNG / JPEG / WebP \u0648\u063A\u064A\u0631\u0647\u0627 \u0625\u0644\u0649 .vadg \u0644\u0644\u062A\u0646\u0632\u064A\u0644.",
+      "lang.label": "\u0627\u0644\u0644\u063A\u0629",
+      "file.button": "\u0627\u062E\u062A\u0631 \u0645\u0644\u0641\u064B\u0627 (.vadg \u0623\u0648 \u0635\u0648\u0631\u0629)",
+      "sample": "\u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0639\u064A\u0646\u0629 \u0627\u0644\u0645\u062F\u0645\u062C\u0629",
+      "encode": "\u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0625\u0644\u0649 VADG",
+      "encode-auto": "VADG \u062A\u0644\u0642\u0627\u0626\u064A (\u0627\u0644\u062C\u0648\u062F\u0629 \u0623\u0648\u0644\u064B\u0627)",
+      "encode-auto.title": "\u0628\u0644\u0627 \u0645\u0639\u0627\u0645\u0644\u0627\u062A: \u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u062D\u0633\u0628 \u0647\u062F\u0641 \u0627\u0644\u062C\u0648\u062F\u0629\u061B \u0645\u0639\u0627\u064A\u0646\u0629 \u0641\u0642\u0637\u060C \u0628\u0644\u0627 \u062A\u0646\u0632\u064A\u0644",
+      "save-vadg": "\u062A\u0646\u0632\u064A\u0644 .vadg",
+      "download": "\u062A\u0635\u062F\u064A\u0631 PNG",
+      "vadg-size": "VADG: {s}",
+      "dropzone": "\u064A\u0645\u0643\u0646\u0643 \u0623\u064A\u0636\u064B\u0627 \u0625\u0633\u0642\u0627\u0637 \u0645\u0644\u0641 .vadg \u0623\u0648 \u0623\u064A \u0635\u0648\u0631\u0629 \u0634\u0627\u0626\u0639\u0629 \u0647\u0646\u0627",
+      "info.legend": "\u0645\u0639\u0627\u064A\u0646\u0629 \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0645\u0644\u0641",
+      "source.empty": "\u0644\u0645 \u064A\u062A\u0645 \u062A\u062D\u0645\u064A\u0644 \u0623\u064A \u0645\u0644\u0641 \u0628\u0639\u062F.",
+      "quality.title": "\u0627\u0644\u062F\u0642\u0629 \u0627\u0644\u0625\u062F\u0631\u0627\u0643\u064A\u0629 \u0639\u0628\u0631 \u0641\u0631\u0642 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 CIE Lab: \u0627\u0644\u0645\u0646\u0627\u0637\u0642 \u0627\u0644\u0645\u0639\u0627\u062F \u0628\u0646\u0627\u0624\u0647\u0627 \u0628\u0634\u0643\u0644 \u0633\u064A\u0626 \u062A\u062E\u0641\u0636 \u0627\u0644\u062F\u0631\u062C\u0629 \u0628\u0634\u062F\u0629",
+      "quality.score": "\u062F\u0631\u062C\u0629 \u0627\u0644\u062C\u0648\u062F\u0629: \u2014",
+      "quality.value": "\u062F\u0631\u062C\u0629 \u0627\u0644\u062C\u0648\u062F\u0629: {score} / {percent}%{goal}",
+      "quality.goal": " (\u0627\u0644\u0647\u062F\u0641 {p}%)",
+      "info.empty": "\u0644\u0645 \u064A\u062A\u0645 \u062A\u062D\u0645\u064A\u0644 \u0623\u064A \u0635\u0648\u0631\u0629 \u0628\u0639\u062F.",
+      "enc.params": "\u0645\u0639\u0627\u0645\u0644\u0627\u062A \u0627\u0644\u062A\u0631\u0645\u064A\u0632",
+      "color-model": "\u0646\u0645\u0648\u0630\u062C \u0627\u0644\u0644\u0648\u0646",
+      "model.indexed": "\u0644\u0648\u062D\u0629 INDEXED (\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0645\u062F\u0639\u0648\u0645 \u0627\u0644\u0648\u062D\u064A\u062F)",
+      "model.direct": "\u0627\u0644\u0648\u0636\u0639 \u063A\u064A\u0631 \u0627\u0644\u0645\u0641\u0647\u0631\u0633 (\u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u063A\u064A\u0631 \u0645\u0637\u0628\u0642\u060C \u063A\u064A\u0631 \u0645\u062A\u0627\u062D)",
+      "model.hint": "\u064A\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u062F\u0627\u0626\u0645\u064B\u0627 \u0644\u0648\u062D\u0629 INDEXED\u061B \u0627\u0644\u0636\u063A\u0637 \u063A\u064A\u0631 \u0627\u0644\u0645\u0641\u0647\u0631\u0633 \u063A\u064A\u0631 \u0645\u0637\u0628\u0642\u060C \u0644\u0630\u0644\u0643 \u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0645\u0639\u0637\u0644\u0629. \u0627\u0644\u0639\u0645\u0642 \u0647\u0648 \u0639\u0631\u0636 \u0641\u0647\u0631\u0633 \u0627\u0644\u0644\u0648\u062D\u0629.",
+      "has-alpha": "\u062A\u0636\u0645\u064A\u0646 Alpha (flags bit1)",
+      "joint-palette": "\u0644\u0648\u062D\u0629 RGBA \u0645\u0634\u062A\u0631\u0643\u0629 (flags bit5\u060C INDEXED \u0641\u0642\u0637)",
+      "joint.flaghint": "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0645\u0634\u062A\u0631\u0643 \u064A\u062F\u0645\u062C (RGB, Alpha) \u0641\u064A \u0644\u0648\u062D\u0629 RGBA \u0648\u0627\u062D\u062F\u0629\u061B \u0639\u0646\u062F \u0627\u0644\u062A\u062D\u062F\u064A\u062F \u062A\u064F\u0639\u0637\u0651\u0644 \u0645\u062C\u0645\u0648\u0639\u062A\u0627 RGB / Alpha \u0648\u062A\u064F\u0641\u0639\u0651\u0644 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u0623\u062F\u0646\u0627\u0647.",
+      "rgb.legend": "\u0637\u0628\u0642\u0629 RGB (\u0627\u0644\u0639\u0645\u0642 \xB7 \u0627\u0644\u0645\u062E\u0637\u0637 \xB7 \u0627\u0644\u0644\u0648\u062D\u0629)",
+      "color-depth": "\u0639\u0645\u0642 \u0627\u0644\u0644\u0648\u0646",
+      "color-depth.indexed": "\u0639\u0645\u0642 \u0627\u0644\u0644\u0648\u0646 (\u0641\u0647\u0631\u0633)",
+      "color-depth.direct": "\u0639\u0645\u0642 \u0627\u0644\u0644\u0648\u0646 (\u0644\u0643\u0644 \u0642\u0646\u0627\u0629)",
+      "alpha-depth-label": "\u0639\u0645\u0642 Alpha",
+      "scheme": "\u0645\u062E\u0637\u0637 \u0627\u0644\u0636\u063A\u0637",
+      "scheme.auto": "\u062A\u0644\u0642\u0627\u0626\u064A (\u0645\u0648\u0635\u0649 \u0628\u0647)",
+      "scheme.auto-joint": "\u062A\u0644\u0642\u0627\u0626\u064A (S8 \u0645\u0648\u0635\u0649 \u0628\u0647)",
+      "scheme.s0": "S0 \u0628\u0644\u0627 \u0636\u063A\u0637",
+      "scheme.s8": "S8 \u0645\u0633\u062A\u0648\u064A\u0627\u062A \u0628\u062A \u0645\u0639 \u0627\u0644\u0633\u064A\u0627\u0642",
+      "scheme.s8-rec": "S8 \u0645\u0633\u062A\u0648\u064A\u0627\u062A \u0628\u062A \u0645\u0639 \u0627\u0644\u0633\u064A\u0627\u0642 (\u0645\u0648\u0635\u0649 \u0628\u0647)",
+      "palette.method": "\u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0644\u0648\u062D\u0629",
+      "method.adaptive": "Adaptive (\u062A\u0642\u0633\u064A\u0645 \u0648\u0633\u064A\u0637)",
+      "method.adaptive-gray": "Adaptive (\u062A\u062F\u0631\u062C \u0631\u0645\u0627\u062F\u064A)",
+      "method.selective": "Selective (\u0627\u0644\u062A\u0643\u0631\u0627\u0631 \u0623\u0648\u0644\u064B\u0627)",
+      "method.perceptual": "Perceptual (\u0645\u0631\u062C\u0651\u062D)",
+      "method.dither": "Dither (\u062A\u0643\u064A\u0641 + \u062A\u0646\u0642\u064A\u0637)",
+      "method.current": "\u0627\u0644\u062E\u0648\u0627\u0631\u0632\u0645\u064A\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 (3 \u0645\u0633\u0627\u0631\u0627\u062A \xB7 \u0627\u062E\u062A\u064A\u0627\u0631 \u062F\u0642\u064A\u0642)",
+      "palette.preview": "\u0645\u0639\u0627\u064A\u0646\u0629 \u0627\u0644\u0644\u0648\u062D\u0629",
+      "palette.colors-suffix": "\u0644\u0648\u0646 (\u0627\u0644\u0645\u062A\u0642\u0627\u0631\u0628\u0629 \u0645\u062A\u062C\u0627\u0648\u0631\u0629)",
+      "palette.levels-suffix": "\u0645\u0633\u062A\u0648\u0649 (\u0623\u0633\u0648\u062F \u2192 \u0623\u0628\u064A\u0636 \u0631\u0645\u0627\u062F\u064A)",
+      "palette.joint-pre": "\xB7",
+      "palette.joint-suffix": "\u0625\u062F\u062E\u0627\u0644\u0627\u062A \u0641\u0639\u0644\u064A\u0629 (N \u0647\u0648 \u0627\u0644\u062D\u062F\u060C \u0627\u0644\u0645\u0631\u0628\u0639\u0627\u062A = \u0634\u0641\u0627\u0641)",
+      "palette.colors": "{n} \u0644\u0648\u0646 (\u0627\u0644\u0645\u062A\u0642\u0627\u0631\u0628\u0629 \u0645\u062A\u062C\u0627\u0648\u0631\u0629)",
+      "palette.levels": "{n} \u0645\u0633\u062A\u0648\u0649 (\u0623\u0633\u0648\u062F \u2192 \u0623\u0628\u064A\u0636 \u0631\u0645\u0627\u062F\u064A)",
+      "palette.joint-title": "\u0645\u0639\u0627\u064A\u0646\u0629 \u0644\u0648\u062D\u0629 RGBA",
+      "palette.joint-note": " \xB7 {n} entrada \u0641\u0639\u0644\u064A\u0629 (N \u0647\u0648 \u0627\u0644\u062D\u062F\u060C \u0627\u0644\u0645\u0631\u0628\u0639\u0627\u062A = \u0634\u0641\u0627\u0641)",
+      "semi.legend": " \xB7 \u0625\u0637\u0627\u0631 \u0623\u062D\u0645\u0631 = \u0625\u062F\u062E\u0627\u0644 \u0634\u0641\u0627\u0641 \u062C\u0632\u0626\u064A\u064B\u0627 (8 &lt; Alpha &lt; 255)",
+      "rgb.hint": "\u0641\u064A INDEXED\u060C \u062A\u064F\u0633\u062A\u062E\u0631\u062C \u0644\u0648\u062D\u0629 RGB \u0628\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 (Adaptive / \u0627\u0644\u062A\u0642\u0633\u064A\u0645 \u0627\u0644\u0648\u0633\u064A\u0637 \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u064B\u0627) \u0648\u062A\u064F\u0631\u062A\u0651\u0628 \u062D\u0633\u0628 \u0627\u0644\u0642\u0631\u0628 \u0627\u0644\u0645\u0643\u0627\u0646\u064A \u0644\u062A\u062D\u0633\u064A\u0646 \u0627\u0644\u0636\u063A\u0637\u061B \u0627\u0646\u0642\u0631 \u0639\u0644\u0649 \u062E\u0644\u064A\u0629 \u0644\u0641\u062A\u062D \u0645\u0646\u062A\u0642\u064A \u0627\u0644\u0623\u0644\u0648\u0627\u0646\u060C \u0648\u062A\u064F\u0639\u0627\u062F \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u0645\u064A\u0632 \u0648\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0639\u0646\u062F \u0627\u0644\u062A\u0639\u062F\u064A\u0644. \u0627\u0644\u0645\u062E\u0637\u0637\u0627\u062A S0 \u0623\u0648 S8\u061B \u064A\u0636\u063A\u0637 S8 \u0645\u0635\u0641\u0648\u0641\u0629 \u0627\u0644\u0641\u0647\u0627\u0631\u0633 \u0628\u0645\u0633\u062A\u0648\u064A\u0627\u062A \u0627\u0644\u0628\u062A \u0645\u0639 \u0627\u0644\u0633\u064A\u0627\u0642. \u062A\u063A\u064A\u064A\u0631 \u0639\u0645\u0642 \u0627\u0644\u0644\u0648\u0646 \u064A\u0639\u064A\u062F \u0643\u0645\u064A\u0629 \u0627\u0644\u0644\u0648\u062D\u0629 \u0645\u0646 \u0627\u0644\u0628\u0643\u0633\u0644\u0627\u062A \u0627\u0644\u0623\u0635\u0644\u064A\u0629\u061B \u0627\u0644\u0635\u0648\u0631 \u0642\u0644\u064A\u0644\u0629 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 (\u0643\u0623\u064A\u0642\u0648\u0646\u0627\u062A \u0627\u0644\u0648\u0627\u062C\u0647\u0629) \u0642\u062F \u062A\u062D\u062A\u0641\u0638 \u0628\u0639\u062F\u062F \u0627\u0644\u0625\u062F\u062E\u0627\u0644\u0627\u062A. \u0639\u0646\u062F \u062A\u062D\u062F\u064A\u062F \u0627\u0644\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u062A\u064F\u0639\u0637\u0651\u0644 \u0647\u0630\u0647 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0648\u062A\u064F\u0636\u0628\u0637 \u0625\u062F\u062E\u0627\u0644\u0627\u062A RGBA \u0641\u064A \u0645\u062C\u0645\u0648\u0639\u0629 \xAB\u0644\u0648\u062D\u0629 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629\xBB \u0623\u062F\u0646\u0627\u0647. \u0641\u064A \u0627\u0644\u0648\u0636\u0639 \u063A\u064A\u0631 \u0627\u0644\u0645\u0641\u0647\u0631\u0633 \u064A\u0643\u0648\u0646 \u0627\u0644\u0639\u0645\u0642 \u0647\u0648 \u0628\u062A\u0627\u062A \u0644\u0643\u0644 \u0642\u0646\u0627\u0629 (1\u201316) \u0648\u0644\u0627 \u062D\u0627\u062C\u0629 \u0644\u0644\u0648\u062D\u0629.",
+      "alpha.legend": "\u0637\u0628\u0642\u0629 Alpha (\u0627\u0644\u0639\u0645\u0642 \xB7 \u0627\u0644\u0645\u062E\u0637\u0637 \xB7 \u0627\u0644\u0644\u0648\u062D\u0629)",
+      "alpha.hint": "\u0625\u0644\u063A\u0627\u0621 \xAB\u062A\u0636\u0645\u064A\u0646 Alpha\xBB \u0623\u0639\u0644\u0627\u0647 \u064A\u0632\u064A\u0644 \u0637\u0628\u0642\u0629 alpha \u0628\u0627\u0644\u0643\u0627\u0645\u0644 (\u0628\u0644\u0627 \u0644\u0648\u062D\u0629\u060C \u0628\u0644\u0627 \u0643\u062A\u0644\u0629 \u0645\u0636\u063A\u0648\u0637\u0629) \u0648\u064A\u0642\u0644\u0644 \u0627\u0644\u062D\u062C\u0645. \u0639\u0646\u062F \u062A\u062D\u062F\u064A\u062F \u0627\u0644\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u062A\u064F\u0639\u0637\u0651\u0644 \u0647\u0630\u0647 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629: alpha \u0644\u064A\u0633\u062A \u0637\u0628\u0642\u0629 \u0645\u0646\u0641\u0635\u0644\u0629\u060C \u0648\u062A\u0643\u0645\u0646 \u0627\u0644\u0634\u0641\u0627\u0641\u064A\u0629 \u0641\u064A \u0642\u0646\u0627\u0629 A \u0644\u0643\u0644 \u0625\u062F\u062E\u0627\u0644 RGBA \u0645\u0634\u062A\u0631\u0643 \u0623\u062F\u0646\u0627\u0647\u060C \u0648\u064A\u064F\u062D\u062F\u064E\u0651\u062F \u0639\u062F\u062F \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627 \u0627\u0644\u0645\u062D\u062C\u0648\u0632\u0629 \u0641\u064A \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629. \u0641\u064A \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0645\u0633\u062A\u0642\u0644 \u064A\u0639\u0637\u064A \u0627\u0644\u0639\u0645\u0642 \u0627\u0644\u062D\u062F \u0627\u0644\u0623\u0639\u0644\u0649 \u0644\u0644\u0645\u0633\u062A\u0648\u064A\u0627\u062A <code>2^d</code>\u060C \u0648\u064A\u0642\u0631\u0631 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0644\u0648\u062D\u0629 \u0623\u064A \u0645\u0633\u062A\u0648\u064A\u0627\u062A \u062A\u064F\u062E\u062A\u0627\u0631\u061B \u0627\u0646\u0642\u0631 \u0639\u0644\u0649 \u062E\u0644\u064A\u0629 \u0644\u0648\u062D\u0629 alpha \u0644\u062A\u0639\u062F\u064A\u0644 \u0645\u0633\u062A\u0648\u0627\u0647\u0627 \u0627\u0644\u0631\u0645\u0627\u062F\u064A\u060C \u0645\u0645\u0627 \u064A\u0639\u064A\u062F \u0627\u0644\u062A\u0631\u0645\u064A\u0632 \u0648\u0627\u0644\u062A\u062D\u062F\u064A\u062B \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627.",
+      "joint.legend": "\u0644\u0648\u062D\u0629 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 (bit5)",
+      "joint.max": "\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u0639\u0644\u0649 \u0644\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 (N)",
+      "joint.max.title": "\u0623\u0642\u0635\u0649 \u0639\u062F\u062F \u0644\u0625\u062F\u062E\u0627\u0644\u0627\u062A \u0644\u0648\u062D\u0629 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629\u061B \u0627\u0644\u0634\u0641\u0627\u0641 \u0628\u0627\u0644\u0643\u0627\u0645\u0644 \u064A\u0646\u062F\u0645\u062C \u0641\u064A \u0625\u062F\u062E\u0627\u0644 \u0648\u0627\u062D\u062F\u060C \u0648\u0627\u0644\u0628\u0627\u0642\u064A \u064A\u064F\u0648\u0632\u064E\u0651\u0639 \u062D\u0633\u0628 \u0627\u0644\u062A\u0643\u0631\u0627\u0631\u060C \u0648\u064A\u064F\u0634\u062A\u0642 \u0627\u0644\u0639\u0645\u0642 \u0645\u0646 \u0627\u0644\u0639\u062F\u062F \u0627\u0644\u0641\u0639\u0644\u064A",
+      "joint.semi": "\u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627 \u0627\u0644\u0645\u062D\u062C\u0648\u0632\u0629",
+      "joint.semi.title": "\u062E\u0644\u0627\u064A\u0627 \u0645\u062D\u062C\u0648\u0632\u0629 \u0644\u0640 8 &lt; Alpha &lt; 255\u061B \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0645\u0639\u062A\u0645\u0629 \u062A\u0623\u062E\u0630 \u0627\u0644\u0628\u0627\u0642\u064A\u060C \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A max(0, floor(log2(N/8))): 0 \u0639\u0646\u062F N&lt;16\u060C 1 \u0644\u0640 16\u201331\u060C 2 \u0644\u0640 32\u201363\u060C 3 \u0644\u0640 64\u2013127\u060C 5 \u0645\u0646 256. \u0642\u0627\u0628\u0644 \u0644\u0644\u062A\u0639\u062F\u064A\u0644\u061B \u064A\u064F\u0639\u0637\u0651\u0644 \u0648\u064A\u0635\u064A\u0631 0 \u0639\u0646\u062F \u063A\u064A\u0627\u0628 \u0627\u0644\u0628\u0643\u0633\u0644\u0627\u062A \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627\u061B \u064A\u064F\u062E\u0641\u064E\u0651\u0636 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0645\u0639 N \u0627\u0644\u0635\u063A\u064A\u0631\u061B \u064A\u064F\u0639\u0627\u062F \u0643\u062A\u0627\u0628\u062A\u0647 \u0628\u0627\u0644\u0639\u062F\u062F \u0627\u0644\u0641\u0639\u0644\u064A \u0628\u0639\u062F \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631",
+      "joint.method.title": "\u0627\u0644\u0637\u0631\u0642 \u0627\u0644\u0642\u064A\u0627\u0633\u064A\u0629 \u0628\u0646\u0641\u0633 \u0623\u0633\u0645\u0627\u0621 \u0648\u0645\u0639\u0627\u0646\u064A \u0627\u0644\u0644\u0648\u062D\u0627\u062A \u0627\u0644\u0645\u0633\u062A\u0642\u0644\u0629\u061B \u0627\u0644\u062E\u0648\u0627\u0631\u0632\u0645\u064A\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u062A\u062D\u0627\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062A\u0642\u0633\u064A\u0645 \u0627\u0644\u062B\u0644\u0627\u062B\u064A \u0648\u0627\u0644\u062F\u0645\u062C \u0627\u0644\u0625\u062F\u0631\u0627\u0643\u064A \u0648\u0623\u0648\u0644\u0648\u064A\u0629 \u0627\u0644\u062D\u0648\u0627\u0641 \u0648\u0627\u0644\u0645\u062F\u0631\u062C \u0627\u0644\u0641\u0639\u0644\u064A \u0644\u0640 alpha",
+      "joint.hint": "\u062A\u0642\u0633\u064A\u0645 \u062D\u0633\u0628 alpha \u0625\u0644\u0649 3 \u0641\u0626\u0627\u062A: \u0627\u0644\u0634\u0641\u0627\u0641/\u0627\u0644\u0642\u0631\u064A\u0628 \u0645\u0646 \u0627\u0644\u0634\u0641\u0627\u0641 \u064A\u0646\u062F\u0645\u062C \u0641\u064A \u0625\u062F\u062E\u0627\u0644 \u0648\u0627\u062D\u062F\u060C \u0648\u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627 <code>8 &lt; Alpha &lt; 255</code> \u062A\u062D\u062A\u0643\u0631 \u062D\u0635\u0631\u064A\u064B\u0627 \u062E\u0644\u0627\u064A\u0627 \xAB\u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627 \u0627\u0644\u0645\u062D\u062C\u0648\u0632\u0629\xBB\u060C \u0648\u0627\u0644\u0645\u0639\u062A\u0645\u0629 \u062A\u0623\u062E\u0630 \u0627\u0644\u0628\u0627\u0642\u064A \u2014 \u0627\u0644\u0641\u0626\u062A\u0627\u0646 \u0644\u0627 \u062A\u062A\u0646\u0627\u0641\u0633\u0627\u0646. \xAB\u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0644\u0648\u062D\u0629\xBB \u064A\u0633\u062A\u062E\u062F\u0645 \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u064B\u0627 \u0627\u0644\u062E\u0648\u0627\u0631\u0632\u0645\u064A\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 (\u0627\u0644\u0645\u062F\u0631\u062C \u0627\u0644\u0641\u0639\u0644\u064A \u0644\u0640 alpha + \u0623\u0648\u0644\u0648\u064A\u0629 \u0627\u0644\u062D\u0648\u0627\u0641 + \u0625\u0632\u0627\u0644\u0629 \u062A\u0643\u0631\u0627\u0631 \u0628\u062B\u0644\u0627\u062B \u0645\u0633\u062A\u0648\u064A\u0627\u062A)\u061B Adaptive / Selective / Perceptual / Dither \u0637\u0631\u0642 \u0642\u064A\u0627\u0633\u064A\u0629 \u0645\u0631\u0627\u062F\u0641\u0629 \u0644\u0644\u0648\u062D\u0627\u062A \u0627\u0644\u0645\u0633\u062A\u0642\u0644\u0629\u060C \u062A\u062D\u062A\u0631\u0645 \u062F\u0627\u0626\u0645\u064B\u0627 \u0627\u0644\u062A\u0642\u0633\u064A\u0645 \u0627\u0644\u062B\u0644\u0627\u062B\u064A \u0648\u062F\u0645\u062C \u0627\u0644\u0645\u062A\u0642\u0627\u0631\u0628\u0627\u062A \u0648\u062A\u0631\u062A\u064A\u0628 \u0642\u0631\u0628 \u0645\u0648\u0631\u0442\u043E\u043D\u060C \u0645\u0639 \u0625\u0636\u0627\u0641\u0629 Dither \u0644\u062A\u0646\u0642\u064A\u0637 \u062E\u0637\u0623 Floyd\u2013Steinberg. \u0627\u0644\u0639\u062F\u062F \u0627\u0644\u0645\u062D\u062C\u0648\u0632 \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u064B\u0627 <code>max(0, floor(log2(N/8)))</code> (0 \u0639\u0646\u062F N&lt;16\u060C 1 \u0644\u0640 16\u201331\u060C 2 \u0644\u0640 32\u201363\u060C 3 \u0644\u0640 64\u2013127\u060C 5 \u0645\u0646 256)\u060C \u064A\u062A\u062D\u062F\u062B \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0639\u0646\u062F \u062A\u063A\u064A\u064A\u0631 N (\u064A\u064F\u062D\u0641\u0638 \u0625\u0646 \u0639\u064F\u062F\u0650\u0651\u0644 \u064A\u062F\u0648\u064A\u064B\u0627)\u061B \u0639\u0646\u062F \u063A\u064A\u0627\u0628 \u0627\u0644\u0628\u0643\u0633\u0644\u0627\u062A \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627 (alpha \u0643\u0644\u0647\u0627 255) \u064A\u064F\u0636\u0628\u0637 \u0639\u0644\u0649 0 \u0648\u064A\u064F\u0639\u0637\u0651\u0644\u060C \u0648\u0628\u0639\u062F \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u064A\u064F\u0639\u0627\u062F \u0643\u062A\u0627\u0628\u0629 \u0627\u0644\u062D\u0642\u0644 \u0628\u0640**\u0627\u0644\u0639\u062F\u062F \u0627\u0644\u0641\u0639\u0644\u064A** \u0644\u0644\u0625\u062F\u062E\u0627\u0644\u0627\u062A \u0627\u0644\u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627 (\u0642\u062F \u0644\u0627 \u064A\u062A\u062D\u0642\u0642 \u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u0645\u0639 N \u0627\u0644\u0635\u063A\u064A\u0631 \u0623\u0648 \u0627\u0644\u0635\u0648\u0631\u0629 \u0623\u062D\u0627\u062F\u064A\u0629 \u0627\u0644\u0644\u0648\u0646). \u0634\u0631\u064A\u0637 \u0627\u0644\u062D\u0627\u0644\u0629 \u064A\u0639\u0631\u0636 \u0627\u0644\u0639\u062F\u062F \u0627\u0644\u0641\u0639\u0644\u064A \u0648\u0639\u0645\u0642 \u0627\u0644\u0631\u0623\u0633 \u0627\u0644\u0645\u0634\u062A\u0642 \u0628\u0640 <code>ceil(log2 \u0627\u0644\u0639\u062F\u062F \u0627\u0644\u0641\u0639\u0644\u064A)</code>. \u0623\u0635\u063A\u0631 N \u064A\u0639\u0646\u064A \u0645\u0644\u0641\u064B\u0627 \u0623\u0635\u063A\u0631 \u0648\u062E\u0637\u0623\u064B \u0623\u0643\u0628\u0631. \u0627\u0646\u0642\u0631 \u0639\u0644\u0649 \u062E\u0644\u064A\u0629 \u0644\u0641\u062A\u062D \u0645\u0646\u062A\u0642\u064A RGBA \u0648\u062A\u0639\u062F\u064A\u0644 \u0643\u0644 RGB \u0648Alpha. \u0625\u0644\u063A\u0627\u0621 \u062A\u062D\u062F\u064A\u062F \u0627\u0644\u0645\u0631\u0628\u0639 \u064A\u0639\u0637\u0651\u0644 \u0647\u0630\u0647 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0648\u064A\u0633\u062A\u0639\u064A\u062F \u0645\u062C\u0645\u0648\u0639\u062A\u064A RGB / Alpha.",
+      "bottom.hint": "\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0639\u0645\u0642 \u0623\u0648 \u0627\u0644\u0645\u062E\u0637\u0637 \u0623\u0648 \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0644\u0648\u062D\u0629 \u064A\u0639\u064A\u062F \u0627\u0644\u062A\u0631\u0645\u064A\u0632 \u0648\u064A\u062D\u062F\u062B \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u0641\u0648\u0631\u064B\u0627\u060C \u0648\u062A\u062A\u062D\u062F\u062B \u062F\u0631\u062C\u0629 \u0627\u0644\u062C\u0648\u062F\u0629 \u0645\u0639\u0647. \xABVADG \u062A\u0644\u0642\u0627\u0626\u064A (\u0627\u0644\u062C\u0648\u062F\u0629 \u0623\u0648\u0644\u064B\u0627)\xBB \u0628\u0644\u0627 \u0645\u0639\u0627\u0645\u0644\u0627\u062A\u060C \u064A\u0646\u0634\u0626 \u0645\u0639\u0627\u064A\u0646\u0629 \u0641\u0642\u0637 \u0648\u0644\u0627 \u064A\u0646\u0632\u0651\u0644\u061B \u0623\u0643\u0651\u062F \u062B\u0645 \u0627\u0646\u0642\u0631 \xAB\u062A\u0646\u0632\u064A\u0644 .vadg\xBB. \u0644\u0644\u062D\u062C\u0645 \u0627\u062E\u062A\u0631 S8 (\u0645\u0633\u062A\u0648\u064A\u0627\u062A \u0627\u0644\u0628\u062A \u0645\u0639 \u0627\u0644\u0633\u064A\u0627\u0642)\u060C \u0648\u064A\u0646\u0637\u0628\u0642 \u0639\u0644\u0649 \u0637\u0628\u0642\u0629 alpha INDEXED \u0648\u0637\u0628\u0642\u0629 \u0641\u0647\u0627\u0631\u0633 RGB \u0627\u0644\u0645\u0633\u062A\u0642\u0644\u0629 \u0648\u0637\u0628\u0642\u0629 \u0627\u0644\u0644\u0648\u0646 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629. \u062A\u064F\u0635\u063A\u064E\u0651\u0631 \u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0643\u0628\u064A\u0631\u0629 \u0625\u0644\u0649 2048 \u0628\u0643\u0633\u0644.",
+      "footer": "\u0644\u0639\u0631\u0636 VADG \u0641\u064A \u0635\u0641\u062D\u0629 \u064A\u0643\u0641\u064A <code>VADG.render('#view', './image.vadg')</code>\u061B \u0648\u0644\u0644\u062A\u062D\u0648\u064A\u0644 <code>VADGEncoder.imageToVadg(file)</code>. \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0641\u064A <code>README.md</code>.",
+      "dialog.title": "\u062A\u0639\u062F\u064A\u0644 \u0625\u062F\u062E\u0627\u0644 \u0627\u0644\u0644\u0648\u062D\u0629",
+      "dialog.preview": "\u0645\u0639\u0627\u064A\u0646\u0629",
+      "dialog.ok": "\u0645\u0648\u0627\u0641\u0642",
+      "dialog.cancel": "\u0625\u0644\u063A\u0627\u0621",
+      "dlg.joint": "\u062A\u0639\u062F\u064A\u0644 \u0625\u062F\u062E\u0627\u0644 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643 {n} (bit5)",
+      "dlg.color": "\u062A\u0639\u062F\u064A\u0644 \u0625\u062F\u062E\u0627\u0644 RGB {n}",
+      "dlg.alpha": "\u062A\u0639\u062F\u064A\u0644 \u0625\u062F\u062E\u0627\u0644 Alpha \u0627\u0644\u0631\u0645\u0627\u062F\u064A {n}",
+      "dlg.editing-joint": "\u062A\u062D\u0631\u064A\u0631 \u0625\u062F\u062E\u0627\u0644 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643 {n}: RGB \u0648Alpha \u0644\u0647\u0630\u0627 \u0627\u0644\u0625\u062F\u062E\u0627\u0644 \u0628\u0634\u0643\u0644 \u0645\u0646\u0641\u0635\u0644\u2026",
+      "dlg.editing": "\u062A\u062D\u0631\u064A\u0631 \u0625\u062F\u062E\u0627\u0644 \u0627\u0644\u0644\u0648\u062D\u0629 {n}\u2026",
+      "status.reading": "\u062C\u0627\u0631\u064D \u0642\u0631\u0627\u0621\u0629 {name} \u2026",
+      "status.loaded-vadg": "\u062A\u0645 \u062A\u062D\u0645\u064A\u0644 VADG\u061B \u064A\u0645\u0643\u0646\u0643 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u0645\u064A\u0632 \u0623\u0648 \u062A\u0635\u062F\u064A\u0631 PNG",
+      "status.img-loaded": "\u062A\u0645 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0648\u0631\u0629\u060C \u0639\u062F\u0651\u0644 \u0627\u0644\u0645\u0639\u0627\u0645\u0644\u0627\u062A \u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u0641\u0648\u0631\u064A\u0629",
+      "status.read-fail": "\u0641\u0634\u0644 \u0627\u0644\u0642\u0631\u0627\u0621\u0629: {msg}",
+      "status.quality-hint-load": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0628\u0643\u0633\u0644\u0627\u062A \u0623\u0635\u0644\u064A\u0629 \u0644\u0644\u0645\u0642\u0627\u0631\u0646\u0629 \u0645\u0639 .vadg \u0645\u062D\u0645\u0651\u0644",
+      "status.quality-hint-gen": "\u062A\u0638\u0647\u0631 \u0627\u0644\u062F\u0631\u062C\u0629 \u0628\u0639\u062F \u0625\u0646\u0634\u0627\u0621 \u0645\u0639\u0627\u064A\u0646\u0629 VADG",
+      "status.size-limit": " (\u0645\u064F\u0635\u063A\u064E\u0651\u0631 \u0625\u0644\u0649 2048 \u0628\u0643\u0633\u0644)",
+      "info.size": "\u0627\u0644\u062D\u062C\u0645: {w} \xD7 {h}",
+      "info.colors": "\u0623\u0644\u0648\u0627\u0646 \u0645\u062E\u062A\u0644\u0641\u0629: {n}",
+      "info.colors-over": "\u0623\u0643\u062B\u0631 \u0645\u0646 256",
+      "info.tip": "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u0639\u0627\u0645\u0644\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u064A\u0645\u064A\u0646 \u064A\u062D\u062F\u062B \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u0641\u0648\u0631\u064B\u0627\u061B \u064A\u0645\u0643\u0646\u0643 \u0623\u064A\u0636\u064B\u0627 \u0627\u0644\u0646\u0642\u0631 \u0639\u0644\u0649 \xAB\u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0625\u0644\u0649 VADG\xBB.",
+      "status.encoding": "\u0627\u0643\u062A\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644: {size}\u060C \u0627\u0644\u062C\u0648\u062F\u0629 {q}",
+      "status.encode-fail": "\u0641\u0634\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644: {msg}",
+      "status.auto-running": "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u062A\u0644\u0642\u0627\u0626\u064A \u0625\u0644\u0649 VADG (\u0627\u0644\u062C\u0648\u062F\u0629 \u0623\u0648\u0644\u064B\u0627)\u2026",
+      "info.auto-title": "[VADG \u062A\u0644\u0642\u0627\u0626\u064A \xB7 \u0627\u0644\u062C\u0648\u062F\u0629 \u0623\u0648\u0644\u064B\u0627]",
+      "info.auto-palette": "\u0627\u0644\u0644\u0648\u062D\u0629: {type}{joint}",
+      "info.auto-joint": " RGBA \u0645\u0634\u062A\u0631\u0643\u0629 (bit5)",
+      "info.auto-dual": " RGB \u0628\u0637\u0628\u0642\u062A\u064A\u0646",
+      "info.auto-search": "\u0627\u0644\u0628\u062D\u062B: N={n} (\u0627\u0644\u062D\u062F \u0627\u0644\u0645\u0647\u064A\u0645\u0646 {floor})\u060C {semi} \u062E\u0644\u064A\u0629 \u0634\u0641\u0627\u0641\u0629 \u062C\u0632\u0626\u064A\u064B\u0627 \u0645\u062D\u062C\u0648\u0632\u0629{actual}",
+      "info.auto-search-actual": " ({n} \u0641\u0639\u0644\u064A\u0629)",
+      "info.auto-quality": "\u0647\u062F\u0641 \u0627\u0644\u062C\u0648\u062F\u0629: {pct}% (\u0627\u0644\u0645\u0642\u062F\u064E\u0651\u0631 {q} \u0639\u0646\u062F \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631)",
+      "info.auto-scheme": "\u0627\u0644\u0645\u062E\u0637\u0637: {scheme} (\u0645\u0642\u0627\u0631\u0646\u0629 {n} \u0645\u0631\u0634\u062D{trunc})",
+      "info.auto-trunc": "\u060C \u062A\u0645 \u0642\u0637\u0639 \u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0627\u0644\u0628\u062D\u062B",
+      "info.auto-result": "\u0627\u0644\u0646\u062A\u064A\u062C\u0629: {size}\u061B \u062A\u0645 \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629\u060C \u0644\u0645 \u064A\u064F\u0646\u0632\u064E\u0651\u0644",
+      "status.auto-done": "\u0627\u0643\u062A\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u062A\u0644\u0642\u0627\u0626\u064A: \u0627\u0644\u062C\u0648\u062F\u0629 \u0627\u0644\u0645\u0642\u0627\u0633\u0629 {q} / \u0627\u0644\u0647\u062F\u0641 {target}\u060C {size} (\u0645\u0639\u0627\u064A\u0646\u0629 \u0641\u0642\u0637\u060C \u0644\u0645 \u064A\u064F\u0646\u0632\u064E\u0651\u0644)",
+      "status.auto-fail": "\u0641\u0634\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u062A\u0644\u0642\u0627\u0626\u064A: {msg}",
+      "sample.builtin": "builtin_sample.vadg (\u0627\u0644\u0639\u064A\u0646\u0629 \u0627\u0644\u0645\u062F\u0645\u062C\u0629)",
+      "status.sample-loaded": "\u062A\u0645 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0639\u064A\u0646\u0629 \u0627\u0644\u0645\u062F\u0645\u062C\u0629",
+      "status.load-fail": "\u0641\u0634\u0644 \u0627\u0644\u062A\u062D\u0645\u064A\u0644: {msg}",
+      "status.downloaded": "\u062A\u0645 \u062A\u0646\u0632\u064A\u0644 {name}",
+      "status.png-exported": "\u062A\u0645 \u062A\u0635\u062F\u064A\u0631 PNG",
+      "status.png-fail": "\u0641\u0634\u0644 \u062A\u0635\u062F\u064A\u0631 PNG: {msg}",
+      "status.palette-cancel": "\u0623\u064F\u0644\u063A\u064A \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u060C \u0627\u0633\u062A\u064F\u0639\u064A\u062F\u062A \u0627\u0644\u0644\u0648\u062D\u0629",
+      "status.palette-joint": "\u0639\u064F\u062F\u0650\u0651\u0644 \u0625\u062F\u062E\u0627\u0644 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643 {n} (Alpha={a})\u060C \u062C\u0627\u0631\u064D \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u0645\u064A\u0632\u2026",
+      "status.palette-color": "\u0639\u064F\u062F\u0650\u0651\u0644 \u0625\u062F\u062E\u0627\u0644 \u0627\u0644\u0644\u0648\u062D\u0629 {n}\u060C \u062C\u0627\u0631\u064D \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u0645\u064A\u0632\u2026",
+      "status.palette-alpha": "\u0639\u064F\u062F\u0650\u0651\u0644 \u0625\u062F\u062E\u0627\u0644 \u0644\u0648\u062D\u0629 Alpha {n}\u060C \u062C\u0627\u0631\u064D \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u0645\u064A\u0632\u2026",
+      "status.palette-ok": "\u062A\u0645 \u062A\u0637\u0628\u064A\u0642 \u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0627\u0644\u0645\u0646\u062A\u0642\u064A",
+      "bit.color": "{d} \u0628\u062A ({n} \u0644\u0648\u0646)",
+      "bit.per-channel": "{d} \u0628\u062A ({n} \u0645\u0633\u062A\u0648\u0649/\u0642\u0646\u0627\u0629)",
+      "bit.alpha": "{d} \u0628\u062A ({n} \u0645\u0633\u062A\u0648\u0649)",
+      "bit.per-pixel": "{d} \u0628\u062A ({n} \u0645\u0633\u062A\u0648\u0649/\u0628\u0643\u0633\u0644)",
+      "info.file": "\u0627\u0644\u0645\u0644\u0641: {label}",
+      "info.model": "\u0627\u0644\u0646\u0645\u0648\u0630\u062C: {model}",
+      "info.model-direct": "\u063A\u064A\u0631 \u0645\u0641\u0647\u0631\u0633",
+      "info.palette": "\u0627\u0644\u0644\u0648\u062D\u0629: {p}",
+      "info.palette-joint": "RGBA \u0645\u0634\u062A\u0631\u0643\u0629 (bit5)",
+      "info.palette-dual": "\u0644\u0648\u062D\u062A\u0627\u0646 \u0645\u0633\u062A\u0642\u0644\u062A\u0627\u0646",
+      "info.depth": "\u0627\u0644\u0639\u0645\u0642: \u0627\u0644\u0644\u0648\u0646 {c} \u0628\u062A / alpha {a} \u0628\u062A",
+      "info.scheme": "\u0627\u0644\u0645\u062E\u0637\u0637: {c} / {a}",
+      "info.format": "\u0627\u0644\u062A\u0646\u0633\u064A\u0642: {c} / {a}",
+      "info.bytes": "\u0627\u0644\u062D\u062C\u0645: {size}",
+      "info.lossy": "\u0641\u0642\u062F: \u0627\u0644\u0644\u0648\u0646 {c} / alpha {a}",
+      "yes": "\u0646\u0639\u0645",
+      "no": "\u0644\u0627",
+      "info.ratio": "\u0646\u0633\u0628\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0635\u062F\u0631: {pct}% (\u0627\u0644\u0645\u0635\u062F\u0631 {size})",
+      "info.warn": "\u062A\u062D\u0630\u064A\u0631: {msg}",
+      "scheme.s0-short": "S0 \u0628\u0644\u0627",
+      "scheme.s8-short": "S8 \u0645\u0633\u062A\u0648\u064A\u0627\u062A \u0628\u062A",
+      "status.alpha-requant": "\u0623\u064F\u0639\u064A\u062F \u0627\u0644\u0643\u0645\u064A\u0629 \u062D\u0633\u0628 Alpha {label}: \u0644\u0648\u062D\u0629 \u0645\u0634\u062A\u0631\u0643\u0629 {levels} \u0645\u0633\u062A\u0648\u0649 \u0634\u0641\u0627\u0641\u064A\u0629 / {n} \u0625\u062F\u062E\u0627\u0644 (\u0639\u0645\u0642 \u0641\u0647\u0631\u0633 \u0627\u0644\u0631\u0623\u0633 {d} \u0628\u062A)",
+      "status.alpha-cap": "{v} \u0628\u062A (\u062D\u062F {n} \u0645\u0633\u062A\u0648\u0649)",
+      "status.depth-requant": "\u0623\u064F\u0639\u064A\u062F \u0643\u0645\u064A\u0629 \u0627\u0644\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u0645\u0646 \u0627\u0644\u0628\u0643\u0633\u0644\u0627\u062A \u0627\u0644\u0623\u0635\u0644\u064A\u0629 \u0639\u0646\u062F {d} \u0628\u062A: {n} \u0625\u062F\u062E\u0627\u0644 (\u0639\u0645\u0642 \u0641\u0647\u0631\u0633 \u0627\u0644\u0631\u0623\u0633 {fd} \u0628\u062A)",
+      "status.joint-cap": "\u062D\u062F {v} \u0625\u062F\u062E\u0627\u0644",
+      "status.joint-reserve": "\u0627\u062D\u062C\u0632 {v} \u0625\u062F\u062E\u0627\u0644 \u0634\u0641\u0627\u0641 \u062C\u0632\u0626\u064A\u064B\u0627",
+      "status.joint-recolor": "\u0623\u064F\u0639\u064A\u062F \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u0628\u0640 {label}: {n} \u0625\u062F\u062E\u0627\u0644 / {levels} \u0645\u0633\u062A\u0648\u0649 alpha (\u0639\u0645\u0642 \u0641\u0647\u0631\u0633 \u0627\u0644\u0631\u0623\u0633 {d} \u0628\u062A)",
+      "status.switch-joint": "\u062A\u0645 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0625\u0644\u0649 \u0644\u0648\u062D\u0629 RGBA \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629: \u0645\u062C\u0645\u0648\u0639\u062A\u0627 RGB / Alpha \u0645\u0639\u0637\u0644\u062A\u0627\u0646\u060C \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u0645\u0641\u0639\u0651\u0644\u0629",
+      "status.switch-dual": "\u062A\u0645 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0625\u0644\u0649 \u0644\u0648\u062D\u0627\u062A \u0645\u0633\u062A\u0642\u0644\u0629: \u0627\u0633\u062A\u064F\u0639\u064A\u062F\u062A \u0645\u062C\u0645\u0648\u0639\u062A\u0627 RGB / Alpha\u060C \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u0645\u0639\u0637\u0651\u0644\u0629",
+      "status.joint-method": "\u0623\u064F\u0639\u064A\u062F \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u0628\u0640 \xAB{label}\xBB",
+      "status.init": "\u0627\u0641\u062A\u062D \u0645\u0644\u0641 .vadg \u0644\u0639\u0631\u0636\u0647\u060C \u0623\u0648 \u0627\u0641\u062A\u062D PNG / JPEG / WebP \u0648\u063A\u064A\u0631\u0647\u0627 \u0644\u062A\u062D\u0648\u064A\u0644\u0647\u0627 \u0625\u0644\u0649 .vadg"
+    }
+  };
+  var STORAGE_KEY = "vadg-viewer-lang";
+  var currentLang = "zh-CN";
+  function normalize(code) {
+    if (!code) return null;
+    const c = String(code).toLowerCase().replace("_", "-");
+    if (c.startsWith("zh")) return "zh-CN";
+    if (c.startsWith("en")) return "en";
+    if (c.startsWith("fr")) return "fr";
+    if (c.startsWith("ru")) return "ru";
+    if (c.startsWith("es")) return "es";
+    if (c.startsWith("ar")) return "ar";
+    return null;
+  }
+  function detect() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const s = normalize(saved);
+      if (s) return s;
+    } catch {
+    }
+    const candidates = [];
+    if (typeof navigator !== "undefined") {
+      if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+      if (navigator.language) candidates.push(navigator.language);
+      if (navigator.userLanguage) candidates.push(navigator.userLanguage);
+    }
+    for (const c of candidates) {
+      const n = normalize(c);
+      if (n) return n;
+    }
+    return "zh-CN";
+  }
+  function t(key, params) {
+    const dict = DICT[currentLang] || DICT["zh-CN"];
+    let text = dict[key];
+    if (text === void 0) text = DICT.en[key] !== void 0 ? DICT.en[key] : key;
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        text = text.replaceAll(`{${k}}`, String(v));
+      }
+    }
+    return text;
+  }
+  function applyStatic() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    });
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+    const titleEl = document.querySelector("title");
+    if (titleEl) titleEl.textContent = t("title");
+  }
+  function setLanguage(code) {
+    const n = normalize(code);
+    currentLang = n || "zh-CN";
+    try {
+      localStorage.setItem(STORAGE_KEY, currentLang);
+    } catch {
+    }
+    applyStatic();
+    const select = document.getElementById("lang-select");
+    if (select) select.value = currentLang;
+    window.dispatchEvent(new CustomEvent("vadg:languagechange", { detail: { language: currentLang } }));
+  }
+  function currentLanguage() {
+    return currentLang;
+  }
+  function initI18n() {
+    for (const lang of LANGUAGES) {
+      if (!DICT[lang.code]) throw new Error(`missing dictionary: ${lang.code}`);
+    }
+    const select = document.getElementById("lang-select");
+    if (select) {
+      select.innerHTML = LANGUAGES.map((l) => `<option value="${l.code}">${l.native}</option>`).join("");
+      select.addEventListener("change", () => setLanguage(select.value));
+    }
+    setLanguage(detect());
+  }
+  window.VADG_I18N = { t, setLanguage, detect, currentLanguage, initI18n, LANGUAGES };
+
   // viewer/viewer-entry.js
+  initI18n();
   var canvas = document.getElementById("preview");
   var info = document.getElementById("info");
   var statusElement = document.getElementById("status");
@@ -3073,10 +4047,10 @@
   }
   function updateSizeBadge(bytes) {
     if (bytes == null) {
-      sizeBadge.textContent = "VADG\uFF1A\u2014";
+      sizeBadge.textContent = t("vadg-size", { s: "\u2014" });
       sizeBadge.className = "size-badge empty";
     } else {
-      sizeBadge.textContent = `VADG\uFF1A${formatBytes(bytes.length)}`;
+      sizeBadge.textContent = t("vadg-size", { s: formatBytes(bytes.length) });
       sizeBadge.className = "size-badge";
     }
   }
@@ -3084,13 +4058,17 @@
     state.quality = Number.isFinite(score) ? score : null;
     state.qualityTarget = Number.isFinite(target) ? target : null;
     if (state.quality === null) {
-      qualityScoreElement.textContent = "\u753B\u8D28\u6253\u5206\uFF1A\u2014";
+      qualityScoreElement.textContent = t("quality.score");
       qualityScoreElement.className = "quality-score empty";
       return;
     }
     const percent = (state.quality * 100).toFixed(1);
-    const goal = state.qualityTarget === null ? "" : `\uFF08\u76EE\u6807 ${(state.qualityTarget * 100).toFixed(1)}%\uFF09`;
-    qualityScoreElement.textContent = `\u753B\u8D28\u6253\u5206\uFF1A${state.quality.toFixed(4)} / ${percent}%${goal}`;
+    const goal = state.qualityTarget === null ? "" : t("quality.goal", { p: (state.qualityTarget * 100).toFixed(1) });
+    qualityScoreElement.textContent = t("quality.value", {
+      score: state.quality.toFixed(4),
+      percent,
+      goal
+    });
     qualityScoreElement.className = state.qualityTarget !== null && state.quality < state.qualityTarget - 1e-9 ? "quality-score low" : "quality-score";
   }
   function clearQualityScore(hint) {
@@ -3114,7 +4092,7 @@
     context.clearRect(0, 0, image.width, image.height);
     context.putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
   }
-  var schemeName = (id) => ({ 0: "S0 \u65E0\u538B\u7F29", 8: "S8 \u4F4D\u5E73\u9762", 255: "CUSTOM" })[id] || `0x${id.toString(16)}`;
+  var schemeName = (id) => ({ 0: t("scheme.s0-short"), 8: t("scheme.s8-short"), 255: "CUSTOM" })[id] || `0x${id.toString(16)}`;
   var colorFormatName = (id) => ({ 0: "RGB8", 1: "RGBA8", 2: "BGR8", 3: "BGRA8", 4: "GRAY8", 5: "GRAY16", 6: "RGB16", 7: "RGBA16" })[id] || `0x${id.toString(16)}`;
   var alphaFormatName = (id) => ({ 0: "U16", 1: "U8", 2: "F16", 3: "F32" })[id] || `0x${id.toString(16)}`;
   function selectValue(select, value) {
@@ -3258,23 +4236,26 @@
   }
   function describeVadg(image, label, bytes) {
     const lines = [
-      `\u6587\u4EF6\uFF1A${label}`,
-      `\u5C3A\u5BF8\uFF1A${image.width} \xD7 ${image.height}`,
-      `\u6A21\u578B\uFF1A${image.colorModel === 0 ? "INDEXED" : "\u975E\u7D22\u5F15\u8272"}`,
-      `\u8C03\u8272\u76D8\uFF1A${image.jointPalette ? "\u8054\u5408 RGBA\uFF08bit5\uFF09" : "\u53CC\u5C42\u72EC\u7ACB"}`,
-      `\u4F4D\u6DF1\uFF1A\u989C\u8272 ${image.colorDepth} bit / alpha ${image.alphaDepth} bit`,
-      `\u65B9\u6848\uFF1A${schemeName(image.colorScheme)} / ${schemeName(image.alphaScheme)}`,
-      `\u683C\u5F0F\uFF1A${colorFormatName(image.colorFormat)} / ${alphaFormatName(image.alphaFormat)}`,
-      `\u5927\u5C0F\uFF1A${formatBytes(bytes.length)}`
+      t("info.file", { label }),
+      t("info.size", { w: image.width, h: image.height }),
+      t("info.model", { model: image.colorModel === 0 ? "INDEXED" : t("info.model-direct") }),
+      t("info.palette", { p: image.jointPalette ? t("info.palette-joint") : t("info.palette-dual") }),
+      t("info.depth", { c: image.colorDepth, a: image.alphaDepth }),
+      t("info.scheme", { c: schemeName(image.colorScheme), a: schemeName(image.alphaScheme) }),
+      t("info.format", { c: colorFormatName(image.colorFormat), a: alphaFormatName(image.alphaFormat) }),
+      t("info.bytes", { size: formatBytes(bytes.length) })
     ];
     if (image.colorLossy || image.alphaLossy) {
-      lines.push(`\u6709\u635F\uFF1A\u989C\u8272 ${image.colorLossy ? "\u662F" : "\u5426"} / alpha ${image.alphaLossy ? "\u662F" : "\u5426"}`);
+      lines.push(t("info.lossy", {
+        c: image.colorLossy ? t("yes") : t("no"),
+        a: image.alphaLossy ? t("yes") : t("no")
+      }));
     }
     if (state.sourceBytes && state.sourceBytes.length !== bytes.length) {
       const ratio = (bytes.length / state.sourceBytes.length * 100).toFixed(1);
-      lines.push(`\u76F8\u5BF9\u6E90\u6587\u4EF6\uFF1A${ratio}%\uFF08\u6E90 ${formatBytes(state.sourceBytes.length)}\uFF09`);
+      lines.push(t("info.ratio", { pct: ratio, size: formatBytes(state.sourceBytes.length) }));
     }
-    if (image.warnings.length) lines.push(`\u8B66\u544A\uFF1A${image.warnings.join("\uFF1B")}`);
+    if (image.warnings.length) lines.push(t("info.warn", { msg: image.warnings.join("\uFF1B") }));
     info.textContent = lines.join("\n");
   }
   function showVadg(bytes, label) {
@@ -3294,7 +4275,7 @@
       state.alphaIndices = image.alphaIndices;
     }
     describeVadg(image, label, bytes);
-    clearQualityScore("\u52A0\u8F7D\u7684 .vadg \u6CA1\u6709\u539F\u59CB\u50CF\u7D20\u53EF\u6BD4");
+    clearQualityScore(t("status.quality-hint-load"));
     updateSizeBadge(bytes);
     sourceInfo.textContent = `${label} \xB7 ${formatBytes(bytes.length)}`;
     encodeButton.disabled = false;
@@ -3305,7 +4286,7 @@
   }
   async function openSource(file) {
     if (!file) return;
-    setStatus(`\u6B63\u5728\u8BFB\u53D6 ${file.name} \u2026`);
+    setStatus(t("status.reading", { name: file.name }));
     try {
       const rawBytes = new Uint8Array(await file.arrayBuffer());
       const isVadg = /\.vadg$/i.test(file.name) || file.type === "image/x-vadg";
@@ -3313,7 +4294,7 @@
         state.sourceBytes = rawBytes;
         state.sourceLabel = file.name;
         showVadg(rawBytes, file.name);
-        setStatus("\u5DF2\u52A0\u8F7D VADG\uFF1B\u53EF\u91CD\u65B0\u7F16\u7801\u6216\u5BFC\u51FA PNG");
+        setStatus(t("status.loaded-vadg"));
         return;
       }
       const result = await imageToVadg(file, { returnImage: true, maxSize: 2048 });
@@ -3325,22 +4306,22 @@
       resetCustomPalettes();
       drawPixels(result.image);
       updateSizeBadge(null);
-      clearQualityScore("\u751F\u6210 VADG \u9884\u89C8\u540E\u663E\u793A\u753B\u8D28\u6253\u5206");
+      clearQualityScore(t("status.quality-hint-gen"));
       sourceInfo.textContent = `${file.name} \xB7 ${result.image.width}\xD7${result.image.height} \xB7 ${formatBytes(state.sourceBytes.length)}`;
-      const limited = result.image.width > 2048 || result.image.height > 2048 ? "\uFF08\u5DF2\u6309\u6BD4\u4F8B\u7F29\u5C0F\u5230 2048 px \u4EE5\u5185\uFF09" : "";
+      const limited = result.image.width > 2048 || result.image.height > 2048 ? t("status.size-limit") : "";
       info.textContent = [
-        `\u5C3A\u5BF8\uFF1A${result.image.width} \xD7 ${result.image.height}${limited}`,
-        `\u4E0D\u540C\u989C\u8272\uFF1A${state.uniqueColors > 256 ? "\u8D85\u8FC7 256" : state.uniqueColors}`,
-        "\u8C03\u6574\u53F3\u4FA7\u53C2\u6570\u4F1A\u5373\u65F6\u751F\u6210\u9884\u89C8\uFF1B\u4E5F\u53EF\u70B9\u51FB\u300C\u8F6C\u7801\u4E3A VADG\u300D\u3002"
+        t("info.size", { w: result.image.width, h: result.image.height }) + limited,
+        t("info.colors", { n: state.uniqueColors > 256 ? t("info.colors-over") : state.uniqueColors }),
+        t("info.tip")
       ].join("\n");
       encodeButton.disabled = false;
       autoButton.disabled = false;
       saveButton.disabled = true;
       pngButton.disabled = true;
       updateControlState();
-      setStatus("\u56FE\u7247\u5DF2\u8F7D\u5165\uFF0C\u53EF\u8C03\u6574\u53C2\u6570\u5373\u65F6\u9884\u89C8");
+      setStatus(t("status.img-loaded"));
     } catch (error) {
-      setStatus(`\u8BFB\u53D6\u5931\u8D25\uFF1A${error.message}`, true);
+      setStatus(t("status.read-fail", { msg: error.message }), true);
     }
   }
   function parseScheme(value, fallback) {
@@ -3532,7 +4513,7 @@
     if (editKind === "joint") {
       if (!state.jointEntries || index >= state.jointEntries.length) return;
       snapshot = state.jointEntries[index].slice();
-      dialogTitle.textContent = `\u7F16\u8F91\u8054\u5408 RGBA \u7B2C ${index + 1} \u9879\uFF08bit5\uFF09`;
+      dialogTitle.textContent = t("dlg.joint", { n: index + 1 });
       dialogRgb.value = colorKeyToHex(snapshot[0] << 16 | snapshot[1] << 8 | snapshot[2]);
       dialogAlpha.value = String(snapshot[3]);
       dialogAlphaNumber.value = String(snapshot[3]);
@@ -3540,13 +4521,13 @@
     } else if (editKind === "color") {
       if (!state.colorPalette || index >= state.colorPalette.length) return;
       snapshot = state.colorPalette[index];
-      dialogTitle.textContent = `\u7F16\u8F91 RGB \u7B2C ${index + 1} \u9879`;
+      dialogTitle.textContent = t("dlg.color", { n: index + 1 });
       dialogRgb.value = colorKeyToHex(snapshot);
       dialogAlphaRow.hidden = true;
     } else {
       if (!state.alphaPalette || index >= state.alphaPalette.length) return;
       snapshot = state.alphaPalette[index];
-      dialogTitle.textContent = `\u7F16\u8F91 Alpha \u7070\u5EA6\u7B2C ${index + 1} \u9879`;
+      dialogTitle.textContent = t("dlg.alpha", { n: index + 1 });
       dialogRgb.value = alphaValueToHex(snapshot);
       dialogAlphaRow.hidden = true;
     }
@@ -3562,7 +4543,7 @@
     } catch {
       dialogRgb.focus();
     }
-    setStatus(editKind === "joint" ? `\u6B63\u5728\u7F16\u8F91\u8054\u5408 RGBA \u7B2C ${index + 1} \u9879\uFF1A\u53EF\u5206\u522B\u8BBE\u5B9A RGB \u4E0E\u8BE5\u9879 Alpha\u2026` : `\u6B63\u5728\u7F16\u8F91\u8C03\u8272\u76D8\u7B2C ${index + 1} \u9879\u2026`);
+    setStatus(editKind === "joint" ? t("dlg.editing-joint", { n: index + 1 }) : t("dlg.editing", { n: index + 1 }));
   }
   function closePaletteDialog(restore) {
     if (!paletteDialog || paletteDialog.hidden) return;
@@ -3578,7 +4559,7 @@
         dialogRgb.value = alphaValueToHex(snapshot);
       }
       applyPaletteEdit();
-      setStatus("\u5DF2\u53D6\u6D88\u4FEE\u6539\uFF0C\u8C03\u8272\u76D8\u5DF2\u6062\u590D");
+      setStatus(t("status.palette-cancel"));
     }
     pendingPaletteEdit = null;
     paletteDialog.hidden = true;
@@ -3594,15 +4575,15 @@
       entry[1] = g;
       entry[2] = b;
       entry[3] = a;
-      setStatus(`\u5DF2\u4FEE\u6539\u8054\u5408 RGBA \u7B2C ${index + 1} \u9879\uFF08Alpha=${a}\uFF09\uFF0C\u6B63\u5728\u91CD\u65B0\u7F16\u7801\u2026`);
+      setStatus(t("status.palette-joint", { n: index + 1, a }));
     } else if (kind === "color") {
       if (!state.colorPalette || index >= state.colorPalette.length) return;
       state.colorPalette[index] = parseHexColor(dialogRgb.value);
-      setStatus(`\u5DF2\u4FEE\u6539\u8C03\u8272\u76D8\u7B2C ${index + 1} \u9879\uFF0C\u6B63\u5728\u91CD\u65B0\u7F16\u7801\u2026`);
+      setStatus(t("status.palette-color", { n: index + 1 }));
     } else {
       if (!state.alphaPalette || index >= state.alphaPalette.length) return;
       state.alphaPalette[index] = hexToAlphaValue(dialogRgb.value);
-      setStatus(`\u5DF2\u4FEE\u6539 Alpha \u8C03\u8272\u76D8\u7B2C ${index + 1} \u9879\uFF0C\u6B63\u5728\u91CD\u65B0\u7F16\u7801\u2026`);
+      setStatus(t("status.palette-alpha", { n: index + 1 }));
     }
     scheduleLivePreview();
   }
@@ -3616,7 +4597,7 @@
   }
   dialogOk.addEventListener("click", () => {
     closePaletteDialog(false);
-    setStatus("\u53D6\u8272\u6846\u4FEE\u6539\u5DF2\u5E94\u7528");
+    setStatus(t("status.palette-ok"));
   });
   dialogCancel.addEventListener("click", () => closePaletteDialog(true));
   paletteDialog.addEventListener("click", (event) => {
@@ -3648,14 +4629,14 @@
     alphaSchemeSelect.disabled = alphaGroup.disabled;
     alphaPaletteMethodSelect.disabled = alphaGroup.disabled || !indexed;
     const depthLabel = document.getElementById("color-depth-label");
-    if (depthLabel) depthLabel.textContent = indexed ? "\u989C\u8272\u4F4D\u6DF1\uFF08\u7D22\u5F15\uFF09" : "\u989C\u8272\u4F4D\u6DF1\uFF08\u6BCF\u901A\u9053\uFF09";
+    if (depthLabel) depthLabel.textContent = indexed ? t("color-depth.indexed") : t("color-depth.direct");
     for (const option of depthSelect.options) {
       const d = parseInt(option.value, 10);
-      option.textContent = indexed ? `${d} bit\uFF08${1 << d} \u8272\uFF09` : `${d} bit\uFF08${1 << d} \u7EA7/\u901A\u9053\uFF09`;
+      option.textContent = indexed ? t("bit.color", { d, n: 1 << d }) : t("bit.per-channel", { d, n: 1 << d });
     }
     for (const option of alphaDepthSelect.options) {
       const d = parseInt(option.value, 10);
-      option.textContent = indexed ? `${d} bit\uFF08${1 << d} \u7EA7\uFF09` : `${d} bit\uFF08${1 << d} \u7EA7/\u50CF\u7D20\uFF09`;
+      option.textContent = indexed ? t("bit.alpha", { d, n: 1 << d }) : t("bit.per-pixel", { d, n: 1 << d });
     }
     jointCheckbox.disabled = !hasAlpha || !indexed;
     semiLegend.hidden = !useJoint;
@@ -3711,15 +4692,15 @@
       refreshQualityFromPreview(image);
       saveButton.disabled = false;
       pngButton.disabled = false;
-      if (announce) setStatus(`\u8F6C\u7801\u5B8C\u6210\uFF1A${formatBytes(bytes.length)}\uFF0C\u753B\u8D28 ${state.quality.toFixed(4)}`);
+      if (announce) setStatus(t("status.encoding", { size: formatBytes(bytes.length), q: state.quality.toFixed(4) }));
     } catch (error) {
-      setStatus(`\u8F6C\u7801\u5931\u8D25\uFF1A${error.message}`, true);
+      setStatus(t("status.encode-fail", { msg: error.message }), true);
     }
   }
   async function autoEncodeAndPreview() {
     if (!state.rgba) return;
     clearTimeout(liveTimer);
-    setStatus("\u6B63\u5728\u81EA\u52A8\u8F6C VADG\uFF08\u753B\u8D28\u4F18\u5148\uFF09\u2026");
+    setStatus(t("status.auto-running"));
     await new Promise((resolve) => setTimeout(resolve, 0));
     try {
       const { bytes, analysis } = encodeVadgOneClickDetailed({
@@ -3741,16 +4722,35 @@
       const schemeLabel = (id) => ({ 0: "S0", 8: "S8" })[id] || `0x${id.toString(16)}`;
       info.textContent += [
         "",
-        "[\u81EA\u52A8\u8F6C VADG \xB7 \u753B\u8D28\u4F18\u5148]",
-        `\u8C03\u8272\u76D8\uFF1A${analysis.paletteType}${analysis.joint ? " \u8054\u5408 RGBA\uFF08bit5\uFF09" : " RGB \u53CC\u5C42"}`,
-        `\u641C\u7D22\uFF1AN=${analysis.maxColors}\uFF08\u4E3B\u8272\u4E0B\u9650 ${analysis.dominantColorFloor}\uFF09\uFF0C\u9884\u7559\u534A\u900F\u660E ${analysis.semiColorCount} \u69FD` + (analysis.actualSemiEntries === void 0 ? "" : `\uFF08\u5B9E\u9645 ${analysis.actualSemiEntries} \u9879\uFF09`),
-        `\u753B\u8D28\u76EE\u6807\uFF1A${(analysis.targetQuality * 100).toFixed(1)}%\uFF08\u9009\u76D8\u65F6\u9884\u4F30 ${analysis.quality.toFixed(4)}\uFF09`,
-        `\u65B9\u6848\uFF1A${schemeLabel(analysis.scheme)}\uFF08\u6BD4\u8F83 ${analysis.candidates.length} \u4E2A\u5019\u9009${analysis.budgetExceeded ? "\uFF0C\u641C\u7D22\u9884\u7B97\u5DF2\u622A\u65AD" : ""}\uFF09`,
-        `\u7ED3\u679C\uFF1A${formatBytes(bytes.length)}\uFF1B\u5DF2\u751F\u6210\u9884\u89C8\uFF0C\u672A\u4E0B\u8F7D`
+        t("info.auto-title"),
+        t("info.auto-palette", {
+          type: analysis.paletteType,
+          joint: analysis.joint ? t("info.auto-joint") : t("info.auto-dual")
+        }),
+        t("info.auto-search", {
+          n: analysis.maxColors,
+          floor: analysis.dominantColorFloor,
+          semi: analysis.semiColorCount,
+          actual: analysis.actualSemiEntries === void 0 ? "" : t("info.auto-search-actual", { n: analysis.actualSemiEntries })
+        }),
+        t("info.auto-quality", {
+          pct: (analysis.targetQuality * 100).toFixed(1),
+          q: analysis.quality.toFixed(4)
+        }),
+        t("info.auto-scheme", {
+          scheme: schemeLabel(analysis.scheme),
+          n: analysis.candidates.length,
+          trunc: analysis.budgetExceeded ? t("info.auto-trunc") : ""
+        }),
+        t("info.auto-result", { size: formatBytes(bytes.length) })
       ].join("\n");
-      setStatus(`\u81EA\u52A8\u8F6C\u7801\u5B8C\u6210\uFF1A\u5B9E\u6D4B\u753B\u8D28 ${state.quality.toFixed(4)} / \u76EE\u6807 ${analysis.targetQuality.toFixed(2)}\uFF0C${formatBytes(bytes.length)}\uFF08\u4EC5\u9884\u89C8\uFF0C\u672A\u4E0B\u8F7D\uFF09`);
+      setStatus(t("status.auto-done", {
+        q: state.quality.toFixed(4),
+        target: analysis.targetQuality.toFixed(2),
+        size: formatBytes(bytes.length)
+      }));
     } catch (error) {
-      setStatus(`\u81EA\u52A8\u8F6C\u7801\u5931\u8D25\uFF1A${error.message}`, true);
+      setStatus(t("status.auto-fail", { msg: error.message }), true);
     }
   }
   function scheduleLivePreview() {
@@ -3767,10 +4767,10 @@
       const bytes = base64ToBytes(text);
       state.sourceBytes = bytes;
       state.sourceLabel = "builtin_sample.vadg";
-      showVadg(bytes, "builtin_sample.vadg\uFF08\u5185\u7F6E\u6837\u4F8B\uFF09");
-      setStatus("\u5185\u7F6E\u6837\u4F8B\u5DF2\u52A0\u8F7D");
+      showVadg(bytes, t("sample.builtin"));
+      setStatus(t("status.sample-loaded"));
     } catch (error) {
-      setStatus(`\u52A0\u8F7D\u5931\u8D25\uFF1A${error.message}`, true);
+      setStatus(t("status.load-fail", { msg: error.message }), true);
     }
   });
   fileInput.addEventListener("change", () => openSource(fileInput.files && fileInput.files[0]));
@@ -3783,7 +4783,7 @@
     if (!state.vadgBytes) return;
     const name = state.sourceLabel.replace(/\.[^.]+$/, "") + ".vadg";
     downloadVadg(state.vadgBytes, name);
-    setStatus(`\u5DF2\u4E0B\u8F7D ${name}`);
+    setStatus(t("status.downloaded", { name }));
   });
   pngButton.addEventListener("click", async () => {
     if (!state.vadgBytes && !state.rgba) return;
@@ -3797,9 +4797,9 @@
       link.download = "vadg-preview.png";
       link.click();
       URL.revokeObjectURL(url);
-      setStatus("\u5DF2\u5BFC\u51FA PNG");
+      setStatus(t("status.png-exported"));
     } catch (error) {
-      setStatus(`PNG \u5BFC\u51FA\u5931\u8D25\uFF1A${error.message}`, true);
+      setStatus(t("status.png-fail", { msg: error.message }), true);
     }
   });
   for (const type of ["dragover", "dragenter"]) {
@@ -3830,8 +4830,13 @@
         const levels = new Set(state.jointEntries.map((entry) => entry[3])).size;
         let d = 0;
         while (1 << d < n && d < 16) ++d;
-        const label = select === alphaDepthSelect ? `${select.value} bit\uFF08\u4E0A\u9650 ${1 << Number(select.value)} \u7EA7\uFF09` : select.options[select.selectedIndex].textContent;
-        setStatus(`\u5DF2\u6309 Alpha ${label} \u91CD\u65B0\u91CF\u5316\uFF1A\u8054\u5408\u76D8 ${levels} \u4E2A\u900F\u660E\u5EA6\u7EA7 / ${n} \u9879\uFF08\u6587\u4EF6\u5934\u7D22\u5F15\u4F4D\u6DF1 ${n <= 1 ? 0 : d} bit\uFF09`);
+        const label = select === alphaDepthSelect ? t("status.alpha-cap", { v: select.value, n: 1 << Number(select.value) }) : select.options[select.selectedIndex].textContent;
+        setStatus(t("status.alpha-requant", {
+          label,
+          levels,
+          n,
+          d: n <= 1 ? 0 : d
+        }));
       }
     });
   }
@@ -3845,7 +4850,7 @@
       let d = 0;
       while (1 << d < n && d < 16) ++d;
       const fileDepth = n <= 1 ? 0 : d;
-      setStatus(`\u5DF2\u6309 ${depthSelect.value} bit \u4ECE\u539F\u59CB\u50CF\u7D20\u91CD\u65B0\u91CF\u5316\u8054\u5408\u8C03\u8272\u76D8\uFF1A${n} \u9879\uFF08\u6587\u4EF6\u5934\u7D22\u5F15\u4F4D\u6DF1 ${fileDepth} bit\uFF09`);
+      setStatus(t("status.depth-requant", { d: depthSelect.value, n, fd: fileDepth }));
     }
   });
   var DEFAULT_SEMI_SLOT_BASE_N2 = 8;
@@ -3883,8 +4888,13 @@
         let d = 0;
         while (1 << d < n && d < 16) ++d;
         const levels = new Set(state.jointEntries.map((entry) => entry[3])).size;
-        const label = control === jointMaxColorsInput ? `\u4E0A\u9650 ${control.value} \u9879` : `\u9884\u7559 ${control.value} \u4E2A\u534A\u900F\u660E\u9879`;
-        setStatus(`\u5DF2\u6309\u8054\u5408\u76D8 ${label} \u91CD\u65B0\u9009\u8272\uFF1A${n} \u9879 / ${levels} \u4E2A Alpha \u7EA7\uFF08\u6587\u4EF6\u5934\u7D22\u5F15\u4F4D\u6DF1 ${n <= 1 ? 0 : d} bit\uFF09`);
+        const label = control === jointMaxColorsInput ? t("status.joint-cap", { v: control.value }) : t("status.joint-reserve", { v: control.value });
+        setStatus(t("status.joint-recolor", {
+          label,
+          n,
+          levels,
+          d: n <= 1 ? 0 : d
+        }));
       }
     });
   }
@@ -3893,7 +4903,7 @@
       if (!hasAlphaCheckbox.checked) jointCheckbox.checked = false;
       resetCustomPalettes();
       scheduleLivePreview();
-      setStatus(hasAlphaCheckbox.checked && jointCheckbox.checked ? "\u5DF2\u5207\u6362\u5230\u8054\u5408 RGBA \u8C03\u8272\u76D8\uFF1ARGB / Alpha \u7EC4\u7981\u7528\uFF0C\u8054\u5408\u76D8\u7EC4\u542F\u7528" : "\u5DF2\u5207\u6362\u5230\u72EC\u7ACB\u8C03\u8272\u76D8\uFF1ARGB / Alpha \u7EC4\u6062\u590D\uFF0C\u8054\u5408\u76D8\u7EC4\u7981\u7528");
+      setStatus(hasAlphaCheckbox.checked && jointCheckbox.checked ? t("status.switch-joint") : t("status.switch-dual"));
     });
   }
   colorSchemeSelect.addEventListener("change", () => {
@@ -3910,7 +4920,7 @@
     const { hasAlpha, joint } = currentFlags();
     if (hasAlpha && joint) {
       const label = jointPaletteMethodSelect.options[jointPaletteMethodSelect.selectedIndex].textContent;
-      setStatus(`\u5DF2\u6309\u8054\u5408\u76D8\u300C${label}\u300D\u91CD\u65B0\u9009\u8272`);
+      setStatus(t("status.joint-method", { label }));
     }
   });
   alphaSchemeSelect.addEventListener("change", scheduleLivePreview);
@@ -3919,5 +4929,32 @@
   jointPaletteCanvas.addEventListener("click", (event) => openPaletteEditor(jointPaletteCanvas, "joint", event));
   updateControlState();
   updateSizeBadge(null);
-  setStatus("\u6253\u5F00 .vadg \u67E5\u770B\uFF0C\u6216\u6253\u5F00 PNG / JPEG / WebP \u7B49\u56FE\u7247\u8F6C\u7801\u4E3A .vadg");
+  setStatus(t("status.init"));
+  window.addEventListener("vadg:languagechange", () => {
+    updateSizeBadge(state.vadgBytes);
+    if (state.quality !== null) {
+      setQualityScore(state.quality, state.qualityTarget);
+    } else {
+      qualityScoreElement.textContent = t("quality.score");
+    }
+    const indexed = Number(modelSelect.value) === 0;
+    for (const option of depthSelect.options) {
+      const d = parseInt(option.value, 10);
+      option.textContent = indexed ? t("bit.color", { d, n: 1 << d }) : t("bit.per-channel", { d, n: 1 << d });
+    }
+    for (const option of alphaDepthSelect.options) {
+      const d = parseInt(option.value, 10);
+      option.textContent = indexed ? t("bit.alpha", { d, n: 1 << d }) : t("bit.per-pixel", { d, n: 1 << d });
+    }
+    const depthLabel = document.getElementById("color-depth-label");
+    if (depthLabel) depthLabel.textContent = indexed ? t("color-depth.indexed") : t("color-depth.direct");
+    if (state.vadgBytes) {
+      try {
+        const image = decodeVadg(state.vadgBytes);
+        describeVadg(image, `${state.sourceLabel.replace(/\.[^.]+$/, "")}.vadg`, state.vadgBytes);
+      } catch {
+      }
+    }
+    setStatus(t("status.init"));
+  });
 })();

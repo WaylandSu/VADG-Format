@@ -177,7 +177,7 @@ release/v1.1.0/
 ```
 
 - **C++**：`-DVADG_DECODE_ONLY=ON` 构建仅解码版，`vadg_static` 目标构建静态库，`vadg_test` 始终完整编译。8 个变体由 MinGW-w64 GCC 16.2 以体积优化配置（`-Os` + 段级裁剪 + 关闭异常/RTTI + strip，CMake 选项 `VADG_SIZE_OPT` 默认开启）构建，较优化前缩减 72–78%；DLL 仅依赖 `KERNEL32.dll` 与 `msvcrt.dll`，均通过往返自测与独立链接验证。
-- **JavaScript**：`vadg-decode.min.js` 仅解码；`vadg-all.min.js` 同时暴露 `VADG` 与 `VADGEncoder`；`viewer/` 提供可直接双击打开的查看 / 转码页面。
+- **JavaScript**：`vadg-decode.min.js` 仅解码；`vadg-all.min.js` 同时暴露 `VADG` 与 `VADGEncoder`；`viewer/` 提供可直接双击打开的查看 / 转码页面，支持联合国 6 种工作语言（中 / 英 / 法 / 俄 / 西 / 阿），按浏览器与系统语言自动切换，也可手动下拉选择，阿拉伯语自动启用 RTL 布局。
 - 详见 `release/v1.1.0/README.md` 与 `BUILD_MATRIX.md`；`SHA256SUMS.txt` 覆盖发布目录全部文件（不含校验文件自身）。
 
 ### 可选查看器

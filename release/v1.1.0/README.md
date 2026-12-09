@@ -177,7 +177,7 @@ release/v1.1.0/
 ```
 
 - **C++**: `-DVADG_DECODE_ONLY=ON` builds the decode-only variant, the `vadg_static` target builds static libraries, and `vadg_test` is always built in full. All 8 variants are built with MinGW-w64 GCC 16.2 using size optimization (`-Os` + section GC + exceptions/RTTI disabled + strip; CMake option `VADG_SIZE_OPT` is on by default), reducing size by 72–78%; the DLLs depend only on `KERNEL32.dll` and `msvcrt.dll`, and all passed round-trip self-tests and independent link verification.
-- **JavaScript**: `vadg-decode.min.js` is decode-only; `vadg-all.min.js` exposes both `VADG` and `VADGEncoder`; `viewer/` provides a viewer / transcoder page that opens directly by double-click.
+- **JavaScript**: `vadg-decode.min.js` is decode-only; `vadg-all.min.js` exposes both `VADG` and `VADGEncoder`; `viewer/` provides a viewer / transcoder page that opens directly by double-click. The viewer is available in all six UN official languages (Chinese, English, French, Russian, Spanish, Arabic), auto-detected from the browser/OS with a manual dropdown and RTL layout for Arabic.
 - See `release/v1.1.0/README.md` and `BUILD_MATRIX.md` for details; `SHA256SUMS.txt` covers all files in the release directory.
 
 ### Optional Viewers
